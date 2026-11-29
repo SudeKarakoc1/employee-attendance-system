@@ -115,17 +115,40 @@ export function sumHours(records) { //bir çalışanın 1 haftalık veya 1 aylı
     return { regular: 0, overtime: 0, night: 0, total: 0 }; // bir çalışanın 1 haftalık-aylık kayıtlaır
   }
 
-  return records.reduce( //Dizideki her bir elemanı tek tek gezip tek bir sonuç nesnesinde biriktiren (toplayan) JavaScript metodu
-    (acc, record) => { //acc O ana kadar toplanmış saatleri tutan kümülatif sepettir.,record: Dizide o an sırası gelen tekil gün kaydıdır.
-      const daily = calcDailyHours(record);
-      acc.regular = Number((acc.regular + daily.regular).toFixed(2));
-      acc.overtime = Number((acc.overtime + daily.overtime).toFixed(2));
-      acc.night = Number((acc.night + daily.night).toFixed(2));
-      acc.total = Number((acc.total + daily.total).toFixed(2));
-      return acc;
-    },
-    { regular: 0, overtime: 0, night: 0, total: 0 }
-  );
+  // Gün bazında grupla: Aynı gün içindeki birden fazla kaydı toplayarak günlük 8 saati aşan mesaiyi doğru hesaplar (§10)
+  const byDate = {};
+  for (const record of records) {
+    if (!record || !record.clockIn || !record.clockOut) continue;
+    const dateKey = record.date || record.clockIn.slice(0, 10);
+    if (!byDate[dateKey]) {
+      byDate[dateKey] = { totalMinutes: 0, nightHours: 0 };
+    }
+    byDate[dateKey].totalMinutes += diffInMinutes(record.clockIn, record.clockOut);
+    byDate[dateKey].nightHours += calcNightHours(record.clockIn, record.clockOut);
+  }
+
+  let totalRegular = 0;
+  let totalOvertime = 0;
+  let totalNight = 0;
+  let grandTotalHours = 0;
+
+  for (const { totalMinutes, nightHours } of Object.values(byDate)) {
+    const dayHours = minutesToHours(totalMinutes);
+    const dayRegular = Math.min(dayHours, WORK_HOURS_PER_DAY);
+    const dayOvertime = Math.max(0, dayHours - WORK_HOURS_PER_DAY);
+
+    totalRegular += dayRegular;
+    totalOvertime += dayOvertime;
+    totalNight += nightHours;
+    grandTotalHours += dayHours;
+  }
+
+  return {
+    regular: Number(totalRegular.toFixed(2)),
+    overtime: Number(totalOvertime.toFixed(2)),
+    night: Number(totalNight.toFixed(2)),
+    total: Number(grandTotalHours.toFixed(2)),
+  };
 }
 
 

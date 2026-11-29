@@ -1,5 +1,4 @@
 // Sahip: Öğrenci 2 /KARYA/
-// Placeholder: içeriği Öğrenci 2 dolduracak. Öğrenci 1 bu dosyaya dokunmaz.
 // Çalışan Ana Paneli: Clock in/out kartı + bugünkü özet + son hareketler
 
 import { useState, useEffect, useCallback } from 'react';
@@ -10,6 +9,7 @@ import ClockInOutCard from '../../components/attendance/ClockInOutCard';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { toDateStr } from '../../utils/dateUtils';
 import { sumHours } from '../../utils/timeCalculations';
+import { isBefore } from '../../utils/validators';
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -66,6 +66,12 @@ export default function EmployeeDashboard() {
   const todayRecords = records.filter((r) => r.date === todayStr);
   const todaySummary = sumHours(todayRecords);
 
+  // Dünden veya daha eski bir günden kalma çıkışı unutulmuş açık kayıt var mı?
+  const hasStaleOpenRecord = Boolean(
+    openRecord && isBefore(`${openRecord.date}T00:00:00`, `${todayStr}T00:00:00`),
+  );
+
+
   // Son 5 hareket
   const recentRecords = records.slice(0, 5);
 
@@ -82,6 +88,27 @@ export default function EmployeeDashboard() {
         <p className="muted">Yükleniyor...</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+
+          {/* ÇIKIŞI UNUTULMUŞ AÇIK KAYIT UYARISI */}
+          {hasStaleOpenRecord && (
+            <div
+              role="alert"
+              style={{
+                background: '#fef3c7',
+                color: '#92400e',
+                border: '1px solid #f59e0b',
+                padding: '0.85rem 1rem',
+                borderRadius: 'var(--radius)',
+                fontSize: '0.925rem',
+              }}
+            >
+              <strong>Uyarı:</strong> {openRecord.date} tarihinden çıkış yapılmamış açık bir
+              kaydınız bulunuyor. Çıkış yapabilir veya saat düzeltmesi için yöneticinize
+              başvurabilirsiniz.
+            </div>
+          )}
+
+
           {/* ÜST BÖLÜM: Giriş/Çıkış Kartı ve Günlük Özet Kartları */}
           <div
             style={{

@@ -3,7 +3,7 @@
 // TODO (Ö2): diffInMinutes, minutesToHours, formatDuration, calcDailyHours, sumHours,
 //            getWorkingDays, getAbsentDays, hasOverlap — docs/ARCHITECTURE.md §9.2
 
-import { WORK_HOURS_PER_DAY, WORKING_DAYS } from './constants.js';
+import { WORK_HOURS_PER_DAY, WORKING_DAYS, NIGHT_SHIFT } from './constants.js';
 import { toDateStr } from './dateUtils.js';
 
 /**
@@ -63,6 +63,12 @@ function calcNightHours(startIso, endIso) { //sadeec dosya içinde kulanılan ya
     return 0;  //Eğer tarihlerden biri geçersizse (NaN) veya çıkış saati giriş saatinden önce/eşitse hata vermemek için direkt 0 döndürür.
   }
 
+
+  const nightStartHour = Number(NIGHT_SHIFT.start.split(':')[0]);
+  const nightEndHour = Number(NIGHT_SHIFT.end.split(':')[0]);
+
+
+
   let nightMinutes = 0;  //gece vardiyası sayacı
   // Başlangıçtan bitişe dakika dakika değil, 15'er dakikalık adımlarla veya milisaniye aralıklarıyla kontrol
   // Hassas ve performanslı yöntem: Her dakikanın yerel saatine bakmak
@@ -70,7 +76,7 @@ function calcNightHours(startIso, endIso) { //sadeec dosya içinde kulanılan ya
   while (current < end) {  //şimdiki saat çıkış saatine gelene kadar çalışan
     const hour = current.getHours();  //o anki dakikanın hangi saat olduğu 0-24
     // 22:00 - 23:59 arası VEYA 00:00 - 05:59 arası gece vardiyasıdır
-    if (hour >= 22 || hour < 6) { //gecemesaisi
+    if (hour >= nightStartHour || hour < nightEndHour) { //gecemesaisi //gecemesaisi
       nightMinutes += 1;
     }
     current.setMinutes(current.getMinutes() + 1);// saati 1 dk ileri sarar

@@ -1,10 +1,14 @@
 // Sahip: Öğrenci 2 ///////////KARYA//////////
-// TODO (Öğrenci 2): props: records, readOnly, onEdit, onDelete
 // Attendance kayıt listesi tablosu (readOnly destekli)
 
-import { calcDailyHours, formatDuration, diffInMinutes } from '../../utils/timeCalculations';
+import {
+  calcDailyHours,
+  formatDuration,
+  diffInMinutes,
+  minutesToHours,
+} from '../../utils/timeCalculations';
+import { WORK_HOURS_PER_DAY } from '../../utils/constants';
 import './AttendanceTable.css';
-
 /**
  * ISO tarih metninden sadece saat kısmını (HH:mm) alır.
  * @param {string|null} isoString 
@@ -16,6 +20,51 @@ function formatTimeOnly(isoString) {
   if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 }
+/**BURASI DÜZELTİLDİ 
+ * Aynı gün (ve aynı kullanıcı) içindeki kayıtları kronolojik sıraya koyarak
+ * günlük 8 saatlik kotaya göre her satırın normal/fazla mesai kırılımını hesaplar.
+ * Böylece tablo satırları sumHours() çıktısıyla %100 tutarlı olur.
+ */
+function buildRowBreakdowns(records) {
+  const maxRegularMins = WORK_HOURS_PER_DAY * 60;
+  const groups = new Map();
+
+  for (const record of records) {
+    if (!record || !record.clockIn || record.clockOut === null) continue;
+    const dateKey = record.date || record.clockIn.slice(0, 10);
+    const groupKey = `${record.userId ?? 'u'}_${dateKey}`;
+    if (!groups.has(groupKey)) groups.set(groupKey, []);
+    groups.get(groupKey).push(record);
+  }
+
+  const breakdowns = new Map();
+
+  for (const dayRecords of groups.values()) {
+    const sorted = [...dayRecords].sort(
+      (a, b) => new Date(a.clockIn).getTime() - new Date(b.clockIn).getTime(),
+    );
+    let usedRegularMins = 0;
+
+    for (const record of sorted) {
+      const mins = diffInMinutes(record.clockIn, record.clockOut);
+      const remainingQuota = Math.max(0, maxRegularMins - usedRegularMins);
+      const regularMins = Math.min(mins, remainingQuota);
+      const overtimeMins = Math.max(0, mins - regularMins);
+      usedRegularMins += regularMins;
+
+      const { night } = calcDailyHours(record);
+      breakdowns.set(record.id, {
+        regular: minutesToHours(regularMins),
+        overtime: minutesToHours(overtimeMins),
+        night,
+      });
+    }
+  }
+
+  return breakdowns;
+}
+
+
 
 export default function AttendanceTable({
   records = [],
@@ -30,7 +79,7 @@ export default function AttendanceTable({
       </div>
     );
   }
-
+  const rowBreakdowns = buildRowBreakdowns(records);
   return (
     <div className="attendance-table-container">
       <table className="attendance-table">
@@ -51,10 +100,8 @@ export default function AttendanceTable({
           {records.map((record) => {
             const isOpen = record.clockOut === null;
             const daily = isOpen
-              ? { regular: 0, overtime: 0, night: 0, total: 0 }
-              : calcDailyHours(record);
-            const durationMins = isOpen ? 0 : diffInMinutes(record.clockIn, record.clockOut);
-
+              ? { regular: 0, overtime: 0, night: 0 }
+              : rowBreakdowns.get(record.id) || { regular: 0, overtime: 0, night: 0 };
             return (
               <tr key={record.id}>
                 <td><strong>{record.date}</strong></td>

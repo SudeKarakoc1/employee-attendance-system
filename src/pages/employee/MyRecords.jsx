@@ -1,8 +1,6 @@
 // Sahip: Öğrenci 2 ////KARYA/////
-// Placeholder: içeriği Öğrenci 2 dolduracak. Öğrenci 1 bu dosyaya dokunmaz.
-// Sahip: Öğrenci 2
 // Çalışanın kendi geçmiş devam/mesai kayıtlarını filtreleme ve listeleme sayfası
-
+import { isValidDate, isBefore } from '../../utils/validators';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useAlert } from '../../context/AlertContext';
@@ -60,7 +58,15 @@ export default function MyRecords() {
   // Filtreleme butonuna basıldığında
   const handleFilter = (e) => {
     e?.preventDefault();
-    if (from && to && from > to) {
+    if (from && !isValidDate(from)) {
+      showAlert('Geçerli bir başlangıç tarihi girin', 'warning');
+      return;
+    }
+    if (to && !isValidDate(to)) {
+      showAlert('Geçerli bir bitiş tarihi girin', 'warning');
+      return;
+    }
+    if (from && to && isBefore(`${to}T00:00:00`, `${from}T00:00:00`)) {
       showAlert('Başlangıç tarihi bitiş tarihinden büyük olamaz', 'warning');
       return;
     }
@@ -184,7 +190,7 @@ export default function MyRecords() {
         <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
           <div className="muted" style={{ fontSize: '0.85rem' }}>Fazla Mesai</div>
           <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '0.25rem', color: summary.overtime > 0 ? 'var(--color-warning)' : 'inherit' }}>
-            +{summary.overtime} saat
+            {summary.overtime > 0 ? `+${summary.overtime} saat` : '0 saat'}
           </div>
         </div>
 

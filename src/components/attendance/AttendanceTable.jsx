@@ -1,6 +1,5 @@
-// Sahip: Öğrenci 2
+// Sahip: Öğrenci 2 ///////////KARYA//////////
 // TODO (Öğrenci 2): props: records, readOnly, onEdit, onDelete
-// Sahip: Öğrenci 2
 // Attendance kayıt listesi tablosu (readOnly destekli)
 
 import { calcDailyHours, formatDuration, diffInMinutes } from '../../utils/timeCalculations';

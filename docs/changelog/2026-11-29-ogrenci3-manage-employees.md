@@ -47,17 +47,32 @@
 - `npm run build` (`vite build`): başarılı.
 - Kod incelemesi tamamlandı (e-posta benzersizliği, seed admin koruması, kendini silme engeli, boş şifreyle düzenleme, cascade silme).
 
-### Doğrulanmadı, elle test edilecek
-- `admin@eas.local` / `Admin123!` ile giriş yapılıp `/admin/employees` açılıyor mu
-- Çalışan ekleme (geçerli veri) ve geçersiz veriyle uyarılar
-- Aynı e-posta ile ekleme ve düzenlemede çakışma uyarısı, e-postanın küçük harfe çevrilmesi
-- Düzenleme, şifre boşken şifrenin değişmemesi
-- Silme onay penceresi ve silinen çalışanın attendance kayıtlarının da silinmesi
-- Seed admin (`id` 1) silinememesi ve şifresinin değiştirilememesi (+ e-postasının değiştirilememesi)
-- Admin'in kendi hesabını silememesi
-- Boş liste, yükleniyor ve hata (`json-server` kapalıyken) durumları
+### Doğrulandı (elle test, 2026-11-29, Öğrenci 3)
+- Giriş ve `/admin/employees` sayfası açıldı, seed kullanıcılar listelendi.
+- Geçerli çalışan ekleme: başarı toast'ı, modal kapanması, e-postanın küçük harfe çevrilmesi ve `data/db.json` içinde doğru alanlar (`id` sayı, `role: "employee"`, `createdAt`, `hourlyRate` sayı, `password` düz metin) doğrulandı.
+- Geçersiz veri uyarıları: boş alan, geçersiz e-posta, zayıf şifre ve negatif saatlik ücret durumları doğrulandı.
+- E-posta çakışması: ekleme ve düzenlemede (küçük/büyük harf dahil) hem toast hem alan altı hata gösterildi, modal açık kaldı; kendi e-postasıyla kaydetme çakışma sayılmadı; diğer kullanıcının e-postası değişmedi.
+- Düzenleme: şifre boşken şifre değişmedi; yeni geçerli şifre `data/db.json`'a yazıldı; zayıf şifre üç hata mesajıyla engellendi ve `data/db.json` değişmedi.
+- Silme: Vazgeç ile iptal edildi; gerçek silmede cascade çalıştı (silinen kullanıcının attendance kayıtları silindi, diğer kullanıcıların kayıtları korundu: 5 kayıttan 3'e).
+- `confirm()` modalı: ESC ve dış alana tıklama ile kapandı, silme tetiklenmedi (Ö1'in modalı ilk kez gerçek kullanımda test edildi, sorun yok).
+- Seed admin (`id === 1`): Sil butonu kilitli, "Korumalı" etiketi ve "Sistem yöneticisi silinemez" uyarısı görüldü; düzenlemede e-posta ve şifre kilitli, ad değiştirilebiliyor; `data/db.json` içinde `admin@eas.local` / `Admin123!` değişmedi.
+- Hata durumu: `json-server` kapalıyken liste sayfasında "Sunucuya ulaşılamıyor..." mesajı ve "Tekrar dene" butonu görüldü; sunucu açılınca "Tekrar dene" ile liste geri geldi.
+- `json-server` kapalıyken ekleme denemesi: hata toast'ı gösterildi, modal açık kaldı, girilen veriler korundu ve sayfa çökmedi.
+
+### Denenemedi
+- Boş liste durumu (seed admin silinemediği için liste boşalmıyor).
+- Yükleniyor durumu (lokalde çok hızlı geçtiği için gözlemlenemedi).
+- Kendini silme engeli ayrı bir admin hesabıyla (giriş yapılan hesap zaten seed admin olduğu için birlikte test edildi).
+- `json-server` kapalıyken düzenleme ve silme denemesi.
+
+### Gözlem (hata değil)
+- Dar pencerede Düzenle/Sil butonları alt alta ve Ad Soyad iki satıra kırılıyor. Tam ekranda kontrol edilmedi.
+
+Test verileri `data/db.json`'dan `git checkout` ile geri alındı.
 
 ## Açık sorular / sonraki adım
 - Admin kendi adını veya unvanını düzenlediğinde `AuthContext` içindeki oturum bilgisi (`localStorage`) yeniden giriş yapana kadar güncellenmez; bunun çözümü Ö1'in `AuthContext.jsx` dosyasına bağlı olduğu için dokunulmadı.
-- `AlertContext` içindeki `confirm()` modalı ilk kez Ö3'ün çalışan silme işleminde kullanılıyor (Ö1'in önceki E2E testlerinde tetikleyen bir UI olmadığı için test edilmemişti); elle test sırasında doğrulanmalı.
+- AlertContext `confirm()` modalı ilk kez Ö3 silme işleminde gerçek kullanımda test edildi (onay, Vazgeç, ESC, dış alana tıklama); sorun bulunmadı. Ö1'e bilgi.
+- Denenemeyen durumlar (boş liste, yükleniyor, ayrı admin hesabıyla kendini silme, `json-server` kapalıyken düzenleme/silme) ileride test edilebilir.
+- Dar ekran tablo düzeni için isteğe bağlı CSS iyileştirmesi değerlendirilebilir.
 - Commit oluşturuldu; push ve PR için kullanıcı onayı bekleniyor.

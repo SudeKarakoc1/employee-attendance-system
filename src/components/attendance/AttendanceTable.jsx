@@ -102,6 +102,7 @@ export default function AttendanceTable({
             const daily = isOpen
               ? { regular: 0, overtime: 0, night: 0 }
               : rowBreakdowns.get(record.id) || { regular: 0, overtime: 0, night: 0 };
+            const durationMins = isOpen ? 0 : diffInMinutes(record.clockIn, record.clockOut);
             return (
               <tr key={record.id}>
                 <td><strong>{record.date}</strong></td>

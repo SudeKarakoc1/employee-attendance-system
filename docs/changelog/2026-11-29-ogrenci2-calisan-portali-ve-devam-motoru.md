@@ -13,7 +13,7 @@
   - PR #3: `src/components/attendance/ClockInOutCard.jsx` (+ `.css`) ve `AttendanceTable.jsx` (+ `.css`) ilk sürümleri oluşturuldu.
 - **Bu PR (#4) kapsamındaki değişiklikler:**
   - `src/utils/timeCalculations.js`:
-    - `sumHours(records)` kayıtları artık tek tek değil, **gün bazında (`record.date`) gruplayarak** topluyor. Aynı gün içinde birden fazla giriş-çıkış yapıldığında (örn. 5s + 5s) günlük 8 saati aşan kısım (2s) fazla mesai olarak hesaplanıyor (`ARCHITECTURE.md` §10).
+    - `sumHours(records)` kayıtları artık tek tek değil, **kullanıcı ve gün bazında (`userId + record.date`) gruplayarak** topluyor. Aynı kullanıcının aynı gün içinde birden fazla giriş-çıkış yapması durumunda (örn. 5s + 5s) günlük 8 saati aşan kısım (2s) fazla mesai olarak hesaplanıyor; farklı kullanıcıların aynı gündeki kayıtları birbirine karışmıyor (`ARCHITECTURE.md` §10).
     - `calcNightHours` içindeki sabit sayılar (`22`, `6`) kaldırılıp `constants.js`'teki `NIGHT_SHIFT` sabitine bağlandı.
   - `src/components/attendance/AttendanceTable.jsx` (+ `.css`):
     - Satır bazlı normal/fazla mesai kırılımı `(userId, date)` bazında kronolojik ve birikimli hesaplanacak şekilde (`buildRowBreakdowns`) güncellendi; böylece tablo satırları `sumHours` özet kartlarıyla %100 tutarlı hale geldi.

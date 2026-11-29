@@ -103,8 +103,8 @@ export default function EmployeeDashboard() {
               }}
             >
               <strong>Uyarı:</strong> {openRecord.date} tarihinden çıkış yapılmamış açık bir
-              kaydınız bulunuyor. Çıkış yapabilir veya saat düzeltmesi için yöneticinize
-              başvurabilirsiniz.
+              kaydınız bulunuyor. Kaydın kapatılması ve saat düzeltmesi için lütfen yöneticinize
+              başvurun.
             </div>
           )}
 

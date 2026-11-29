@@ -121,16 +121,17 @@ export function sumHours(records) { //bir çalışanın 1 haftalık veya 1 aylı
     return { regular: 0, overtime: 0, night: 0, total: 0 }; // bir çalışanın 1 haftalık-aylık kayıtlaır
   }
 
-  // Gün bazında grupla: Aynı gün içindeki birden fazla kaydı toplayarak günlük 8 saati aşan mesaiyi doğru hesaplar (§10)
-  const byDate = {};
+  // Kullanıcı + gün bazında grupla: Aynı kullanıcının aynı gündeki parçalı kayıtlarını birleştirir (§10)
+  const byUserDate = {};
   for (const record of records) {
     if (!record || !record.clockIn || !record.clockOut) continue;
     const dateKey = record.date || record.clockIn.slice(0, 10);
-    if (!byDate[dateKey]) {
-      byDate[dateKey] = { totalMinutes: 0, nightHours: 0 };
+    const groupKey = `${record.userId ?? 'u'}_${dateKey}`;
+    if (!byUserDate[groupKey]) {
+      byUserDate[groupKey] = { totalMinutes: 0, nightHours: 0 };
     }
-    byDate[dateKey].totalMinutes += diffInMinutes(record.clockIn, record.clockOut);
-    byDate[dateKey].nightHours += calcNightHours(record.clockIn, record.clockOut);
+    byUserDate[groupKey].totalMinutes += diffInMinutes(record.clockIn, record.clockOut);
+    byUserDate[groupKey].nightHours += calcNightHours(record.clockIn, record.clockOut);
   }
 
   let totalRegular = 0;
@@ -138,7 +139,7 @@ export function sumHours(records) { //bir çalışanın 1 haftalık veya 1 aylı
   let totalNight = 0;
   let grandTotalHours = 0;
 
-  for (const { totalMinutes, nightHours } of Object.values(byDate)) {
+  for (const { totalMinutes, nightHours } of Object.values(byUserDate)) {
     const dayHours = minutesToHours(totalMinutes);
     const dayRegular = Math.min(dayHours, WORK_HOURS_PER_DAY);
     const dayOvertime = Math.max(0, dayHours - WORK_HOURS_PER_DAY);

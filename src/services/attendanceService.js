@@ -93,6 +93,11 @@ export async function clockIn(userId) {
  * @returns {Promise<object>} Güncellenen kayıt
  */
 export async function clockOut(recordId) {//mesaiden çıkış yapmak
+  const { data: current } = await api.get(`/attendance/${recordId}`);
+  if (current.clockOut !== null) {
+    throw new Error('Bu kayıt zaten kapatılmış. Sayfayı yenileyin.');
+  }
+
   const now = new Date();
   const patchData = {//sadece verilen alanı günceller
     clockOut: toLocalIso(now),

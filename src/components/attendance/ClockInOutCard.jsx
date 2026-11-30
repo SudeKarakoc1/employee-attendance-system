@@ -22,7 +22,7 @@ function formatTimer(totalSeconds) {
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
 
-export default function ClockInOutCard({ openRecord, onSuccess }) {
+export default function ClockInOutCard({ openRecord, onSuccess, clockOutDisabled = false }) {
   const { user } = useAuth();
   const { showAlert, confirm } = useAlert();
   const [loading, setLoading] = useState(false);
@@ -63,6 +63,7 @@ export default function ClockInOutCard({ openRecord, onSuccess }) {
 
   // Çıkış yapma fonksiyonu
   const handleClockOut = async () => {
+    if (clockOutDisabled) return;
     const ok = await confirm({
       title: 'Mesaiden Çıkış Yap',
       message: 'Mesaiden çıkış yapmak istediğinize emin misiniz?',
@@ -80,6 +81,7 @@ export default function ClockInOutCard({ openRecord, onSuccess }) {
       if (onSuccess) onSuccess();
     } catch (err) {
       showAlert(err.message || 'Çıkış yapılırken bir hata oluştu', 'error');
+      if (onSuccess) onSuccess();
     } finally {
       setLoading(false);
     }
@@ -115,14 +117,21 @@ export default function ClockInOutCard({ openRecord, onSuccess }) {
 
       <div className="clock-card__actions">
         {isWorking ? (
-          <button
-            type="button"
-            className="btn btn--danger clock-card__btn"
-            onClick={handleClockOut}
-            disabled={loading}
-          >
-            {loading ? 'İşleniyor...' : 'Çıkış Yap (Clock Out)'}
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn btn--danger clock-card__btn"
+              onClick={handleClockOut}
+              disabled={loading || clockOutDisabled}
+            >
+              {loading ? 'İşleniyor...' : 'Çıkış Yap (Clock Out)'}
+            </button>
+            {clockOutDisabled && (
+              <p className="muted" style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+                Bu kayıt çok uzun süredir açık. Kapatılması için yöneticinize başvurun.
+              </p>
+            )}
+          </>
         ) : (
           <button
             type="button"

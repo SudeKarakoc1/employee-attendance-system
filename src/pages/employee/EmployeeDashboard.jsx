@@ -9,7 +9,7 @@ import ClockInOutCard from '../../components/attendance/ClockInOutCard';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { toDateStr } from '../../utils/dateUtils';
 import { sumHours } from '../../utils/timeCalculations';
-import { isBefore } from '../../utils/validators';
+import { STALE_OPEN_RECORD_HOURS } from '../../utils/constants';
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -61,19 +61,26 @@ export default function EmployeeDashboard() {
     };
   }, [user, showAlert]);
 
-  // Bugünün tarihi ve bugüne ait kayıtlar
-  const [todayStr] = useState(() => toDateStr(new Date()));
+  // Şimdiki zaman dakikada bir güncellenir (gece yarısı ve eşik kontrolü için)
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const todayStr = toDateStr(now);
   const todayRecords = records.filter((r) => r.date === todayStr);
   const todaySummary = sumHours(todayRecords);
 
-  // Dünden veya daha eski bir günden kalma çıkışı unutulmuş açık kayıt var mı?
+  // Açık kayıt eşikten uzun süredir açıksa "unutulmuş" say
   const hasStaleOpenRecord = Boolean(
-    openRecord && isBefore(`${openRecord.date}T00:00:00`, `${todayStr}T00:00:00`),
+    openRecord &&
+      (now.getTime() - new Date(openRecord.clockIn).getTime()) / 3600000 > STALE_OPEN_RECORD_HOURS,
   );
 
-
-  // Son 5 hareket
-  const recentRecords = records.slice(0, 5);
+  // Son 5 GÜN: aynı günün kayıtları bölünmesin (tablo ile özet tutarlı kalsın)
+  const recentDates = [...new Set(records.map((r) => r.date))].slice(0, 5);
+  const recentRecords = records.filter((r) => recentDates.includes(r.date));
 
   return (
     <section className="page">
@@ -88,7 +95,6 @@ export default function EmployeeDashboard() {
         <p className="muted">Yükleniyor...</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-
           {/* ÇIKIŞI UNUTULMUŞ AÇIK KAYIT UYARISI */}
           {hasStaleOpenRecord && (
             <div
@@ -102,12 +108,11 @@ export default function EmployeeDashboard() {
                 fontSize: '0.925rem',
               }}
             >
-              <strong>Uyarı:</strong> {openRecord.date} tarihinden çıkış yapılmamış açık bir
-              kaydınız bulunuyor. Kaydın kapatılması ve saat düzeltmesi için lütfen yöneticinize
-              başvurun.
+              <strong>Uyarı:</strong> {openRecord.date} tarihinde başlayan kaydınız{' '}
+              {STALE_OPEN_RECORD_HOURS} saatten uzun süredir açık. Kaydın kapatılması ve saat
+              düzeltmesi için lütfen yöneticinize başvurun.
             </div>
           )}
-
 
           {/* ÜST BÖLÜM: Giriş/Çıkış Kartı ve Günlük Özet Kartları */}
           <div
@@ -122,6 +127,7 @@ export default function EmployeeDashboard() {
             <ClockInOutCard
               openRecord={openRecord}
               onSuccess={loadDashboardData}
+              clockOutDisabled={hasStaleOpenRecord}
             />
 
             {/* Bugünkü Çalışma Özeti Kartı */}
@@ -154,7 +160,7 @@ export default function EmployeeDashboard() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h2>Son Hareketler</h2>
-              <span className="muted" style={{ fontSize: '0.875rem' }}>Son 5 kayıt listeleniyor</span>
+              <span className="muted" style={{ fontSize: '0.875rem' }}>Son 5 gün listeleniyor</span>
             </div>
             <AttendanceTable records={recentRecords} readOnly={true} />
           </div>

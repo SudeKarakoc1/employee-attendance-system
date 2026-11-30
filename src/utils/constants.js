@@ -49,6 +49,7 @@ export const MENU_ITEMS = [
 
 // İş kuralları (docs/ARCHITECTURE.md §10). "Öneri" olanlar ekip onayı bekliyor.
 export const WORK_HOURS_PER_DAY = 8;
+export const STALE_OPEN_RECORD_HOURS = 16; // Öneri, ekip onayı bekliyor
 export const OVERTIME_MULTIPLIER = 1.5;
 export const NIGHT_SHIFT = { start: '22:00', end: '06:00', multiplier: 1.25 }; // öneri
 export const DEDUCTION_RATE = 0.15; // öneri

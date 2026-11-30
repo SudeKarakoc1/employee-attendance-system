@@ -3,7 +3,7 @@
 // TODO (Ö2): diffInMinutes, minutesToHours, formatDuration, calcDailyHours, sumHours,
 //            getWorkingDays, getAbsentDays, hasOverlap — docs/ARCHITECTURE.md §9.2
 
-import { WORK_HOURS_PER_DAY, WORKING_DAYS } from './constants.js';
+import { WORK_HOURS_PER_DAY, WORKING_DAYS, NIGHT_SHIFT } from './constants.js';
 import { toDateStr } from './dateUtils.js';
 
 /**
@@ -63,6 +63,12 @@ function calcNightHours(startIso, endIso) { //sadeec dosya içinde kulanılan ya
     return 0;  //Eğer tarihlerden biri geçersizse (NaN) veya çıkış saati giriş saatinden önce/eşitse hata vermemek için direkt 0 döndürür.
   }
 
+
+  const nightStartHour = Number(NIGHT_SHIFT.start.split(':')[0]);
+  const nightEndHour = Number(NIGHT_SHIFT.end.split(':')[0]);
+
+
+
   let nightMinutes = 0;  //gece vardiyası sayacı
   // Başlangıçtan bitişe dakika dakika değil, 15'er dakikalık adımlarla veya milisaniye aralıklarıyla kontrol
   // Hassas ve performanslı yöntem: Her dakikanın yerel saatine bakmak
@@ -70,7 +76,7 @@ function calcNightHours(startIso, endIso) { //sadeec dosya içinde kulanılan ya
   while (current < end) {  //şimdiki saat çıkış saatine gelene kadar çalışan
     const hour = current.getHours();  //o anki dakikanın hangi saat olduğu 0-24
     // 22:00 - 23:59 arası VEYA 00:00 - 05:59 arası gece vardiyasıdır
-    if (hour >= 22 || hour < 6) { //gecemesaisi
+    if (hour >= nightStartHour || hour < nightEndHour) { //gecemesaisi //gecemesaisi
       nightMinutes += 1;
     }
     current.setMinutes(current.getMinutes() + 1);// saati 1 dk ileri sarar
@@ -115,17 +121,41 @@ export function sumHours(records) { //bir çalışanın 1 haftalık veya 1 aylı
     return { regular: 0, overtime: 0, night: 0, total: 0 }; // bir çalışanın 1 haftalık-aylık kayıtlaır
   }
 
-  return records.reduce( //Dizideki her bir elemanı tek tek gezip tek bir sonuç nesnesinde biriktiren (toplayan) JavaScript metodu
-    (acc, record) => { //acc O ana kadar toplanmış saatleri tutan kümülatif sepettir.,record: Dizide o an sırası gelen tekil gün kaydıdır.
-      const daily = calcDailyHours(record);
-      acc.regular = Number((acc.regular + daily.regular).toFixed(2));
-      acc.overtime = Number((acc.overtime + daily.overtime).toFixed(2));
-      acc.night = Number((acc.night + daily.night).toFixed(2));
-      acc.total = Number((acc.total + daily.total).toFixed(2));
-      return acc;
-    },
-    { regular: 0, overtime: 0, night: 0, total: 0 }
-  );
+  // Kullanıcı + gün bazında grupla: Aynı kullanıcının aynı gündeki parçalı kayıtlarını birleştirir (§10)
+  const byUserDate = {};
+  for (const record of records) {
+    if (!record || !record.clockIn || !record.clockOut) continue;
+    const dateKey = record.date || record.clockIn.slice(0, 10);
+    const groupKey = `${record.userId ?? 'u'}_${dateKey}`;
+    if (!byUserDate[groupKey]) {
+      byUserDate[groupKey] = { totalMinutes: 0, nightHours: 0 };
+    }
+    byUserDate[groupKey].totalMinutes += diffInMinutes(record.clockIn, record.clockOut);
+    byUserDate[groupKey].nightHours += calcNightHours(record.clockIn, record.clockOut);
+  }
+
+  let totalRegular = 0;
+  let totalOvertime = 0;
+  let totalNight = 0;
+  let grandTotalHours = 0;
+
+  for (const { totalMinutes, nightHours } of Object.values(byUserDate)) {
+    const dayHours = minutesToHours(totalMinutes);
+    const dayRegular = Math.min(dayHours, WORK_HOURS_PER_DAY);
+    const dayOvertime = Math.max(0, dayHours - WORK_HOURS_PER_DAY);
+
+    totalRegular += dayRegular;
+    totalOvertime += dayOvertime;
+    totalNight += nightHours;
+    grandTotalHours += dayHours;
+  }
+
+  return {
+    regular: Number(totalRegular.toFixed(2)),
+    overtime: Number(totalOvertime.toFixed(2)),
+    night: Number(totalNight.toFixed(2)),
+    total: Number(grandTotalHours.toFixed(2)),
+  };
 }
 
 

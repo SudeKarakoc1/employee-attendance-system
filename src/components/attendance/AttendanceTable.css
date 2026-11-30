@@ -1,41 +1,69 @@
+/*personel devam kayıt listesi tablosu*/
+
 .attendance-table-container {
+    /*tabloyu saran dış çerçeve*/
     width: 100%;
+    /*bulunduğu alanın genişliğini kapsıyor*/
     overflow-x: auto;
+    /*Mobil Tablo sütunları taşarsa scroll çubuğu*/
     background: var(--color-surface);
+    /*arka plan rengi*/
     border: 1px solid var(--color-border);
+    /*kutu etrafına ince çerçeve*/
     border-radius: var(--radius);
+    /*kutu köşelerini yumuşatır*/
     box-shadow: var(--shadow);
+    /*kutu gölgesi önde görüntüsü*/
 }
 
 .attendance-table {
+    /*Tablonun genel yapsı */
     width: 100%;
     border-collapse: collapse;
+    /*hücre kenarlıklarını birbirine yapıştırır*/
     text-align: left;
+    /*sola hizalar*/
     font-size: 0.925rem;
 }
 
 .attendance-table th,
+/*tablo başlığı - hücre*/
 .attendance-table td {
     padding: 0.75rem 1rem;
+    /*üstten-alttan, sağdan-soldan iç boşluk*/
     border-bottom: 1px solid var(--color-border);
+    /*Her satırın altına ince bir ayırıcı çizgi çeker*/
 }
 
 .attendance-table th {
+    /*stün başlıkları*/
     background: #f8fafc;
     color: var(--color-text-muted);
     font-weight: 600;
+    /*Başlık yazılarını yarı-kalın*/
     white-space: nowrap;
+    /*tek satırda yan yana durmaya zorlar alta kaymaz*/
 }
 
 .attendance-table tbody tr:hover {
+    /*satır etkileşimi ve son satır temizliği*/
     background: #f8fafc;
+    /*Kullanıcı fare imlecini tablodaki
+     bir veri satırının (tr) üzerine getirdiğinde o satırın arka 
+     plan rengini hafifçe değiştirerek hangi satıra baktığını vurgular*/
 }
 
 .attendance-table tbody tr:last-child td {
     border-bottom: none;
+    /*tr:last-child td: Tablonun en son satırındaki alt çizgiyi kaldırır.
+     Çünkü en altta zaten dış çerçevenin (.attendance-table-container)
+      kendi alt kenarlığı vardır; iki çizginin üst üste binip kalın
+       görünmesi önlenir.*/
 }
 
 .attendance-tag {
+    /*Tüm durum etiketlerinin ortak iskeletidir
+     Metin kadar yer kaplayan (inline-block)*/
     display: inline-block;
     padding: 0.15rem 0.5rem;
     border-radius: 4px;
@@ -44,27 +72,58 @@
 }
 
 .attendance-tag--active {
+    /*Aktif / İçeride Durumu:
+     Açık yeşil arka plan (#dcfce7) üzerine koyu yeşil yazı (#166534)
+      — çalışan şu an mesaiye devam ediyor.*/
     background: #dcfce7;
     color: #166534;
 }
 
 .attendance-tag--overtime {
+    /*Fazla Mesai Durumu:
+     Açık sarı/kehribar arka plan (#fef3c7) üzerine 
+     koyu kahverengi/turuncu yazı (#92400e)*/
     background: #fef3c7;
     color: #92400e;
 }
 
 .attendance-tag--night {
+    /*Gece Vardiyası Durumu:
+     Açık mor/lavanta arka plan (#ede9fe) üzerine 
+     koyu mor yazı (#5b21b6).*/
     background: #ede9fe;
     color: #5b21b6;
 }
 
 .attendance-table__actions {
+    /*Tablonun sağındaki Düzenle ve Sil 
+    butonlarını tutan hücre içi kapsayıcıdır.*/
     display: flex;
+    /* display: flex ile butonları yan yana dizer*/
     gap: 0.5rem;
+    /*gap: 0.5rem ile aralarına 8px boşluk koyar*/
 }
 
 .attendance-table__empty {
+    /*Seçilen tarih aralığında hiç yoklama
+    kaydı bulunamadığında gösterilen "Kayıt bulunamadı" 
+    mesajının stilidi*/
     padding: 2rem;
     text-align: center;
     color: var(--color-text-muted);
 }
+
+/*BEM (Block, Element, Modifier) Metodolojisi Nedir?
+Büyük projelerde yüzlerce CSS sınıfı biriktiğinde isimlerin çakışmasını önlemek için kullanılan evrensel bir isimlendirme kuralıdır. Üç parçadan oluşur:
+
+Block (Blok — Ana Bileşen): Tek başına anlamı olan ana parça.
+
+Örnek: .attendance-table (Tablonun kendisi) veya .attendance-tag (Etiketin kendisi).
+
+Element (Öğe — İki Alt Çizgi __): Ana bloğun içindeki alt parçalar.
+
+Örnek: .attendance-table__actions (Tablonun içindeki işlem butonları alanı), .attendance-table__empty (Tablonun içindeki boş durum mesajı).
+
+Modifier (Değiştirici — İki Tire --): Aynı bloğun farklı renk, boyut veya durumdaki varyasyonları.
+
+Örnek: .attendance-tag--active (Etiketin "aktif" versiyonu), .attendance-tag--overtime (Etiketin "fazla mesai" versiyonu).*/

@@ -6,9 +6,7 @@
 
 import { WORK_HOURS_PER_DAY, OVERTIME_MULTIPLIER, NIGHT_SHIFT, DEDUCTION_RATE } from './constants.js';
 import { toLocalIso } from './dateUtils.js';
-import { calcDailyHours, sumHours, getAbsentDays } from './timeCalculations.js';
-
-const MS_PER_HOUR = 60 * 60 * 1000;
+import { calcDailyHours, sumHours, getAbsentDays, diffInMinutes } from './timeCalculations.js';
 
 // Sonlu ve pozitif değilse 0 döner (NaN, Infinity, negatif, undefined → 0).
 function toSafeNumber(value) {
@@ -35,18 +33,35 @@ function dayTime(dateStr) {
   return Number.isNaN(t) ? null : t;
 }
 
-// Kaydın fazla mesai dilimine (ilk WORK_HOURS_PER_DAY saatten sonrası) düşen gece saatleri.
-// Ö2'nin calcDailyHours fonksiyonu, giriş + 8 saatten başlayan sentetik bir kayıtla çağrılır;
-// böylece timeCalculations.js'e dokunmadan çakışan gece saati ölçülür.
-function overtimeNightHours(record) {
-  // Toplam süre 8 saati aşmıyorsa (veya clockOut yoksa) sentetik kayıt kurulmaz.
-  if (calcDailyHours(record).overtime <= 0) return 0;
-  const start = new Date(record.clockIn).getTime();
-  const synthetic = {
-    clockIn: toLocalIso(new Date(start + WORK_HOURS_PER_DAY * MS_PER_HOUR)),
-    clockOut: record.clockOut,
-  };
-  return calcDailyHours(synthetic).night;
+// Fazla mesai dilimine (günlük ilk WORK_HOURS_PER_DAY saatten sonrası) düşen gece saatleri.
+// sumHours ile aynı kural (§10): kayıtlar kullanıcı + gün bazında gruplanır, her günün kayıtları
+// kronolojik sıralanır ve günlük kota kayıt kayıt tüketilir. Kotayı aşan kısım için, Ö2'nin
+// calcDailyHours fonksiyonu sentetik bir kayıtla çağrılır; timeCalculations.js'e dokunulmaz.
+function overtimeNightHours(records) {
+  const groups = {};
+  for (const r of records) {
+    if (!r || !r.clockIn || !r.clockOut) continue;
+    const key = `${r.userId ?? 'u'}_${recordDateKey(r)}`;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  }
+
+  const quotaMinutes = WORK_HOURS_PER_DAY * 60;
+  let total = 0;
+  for (const group of Object.values(groups)) {
+    group.sort((a, b) => new Date(a.clockIn) - new Date(b.clockIn));
+    let workedMinutes = 0;
+    for (const r of group) {
+      const duration = diffInMinutes(r.clockIn, r.clockOut);
+      const remainingQuota = Math.max(0, quotaMinutes - workedMinutes);
+      if (duration > remainingQuota) {
+        const start = new Date(r.clockIn).getTime() + remainingQuota * 60 * 1000;
+        total += calcDailyHours({ clockIn: toLocalIso(new Date(start)), clockOut: r.clockOut }).night;
+      }
+      workedMinutes += duration;
+    }
+  }
+  return total;
 }
 
 /**
@@ -130,7 +145,7 @@ export function buildPayrollRow(user, records, from, to) {
         });
 
   const hours = sumHours(inRange);
-  const overtimeNight = round2(inRange.reduce((acc, r) => acc + overtimeNightHours(r), 0));
+  const overtimeNight = round2(overtimeNightHours(inRange));
   const regularNight = round2(Math.max(0, hours.night - overtimeNight));
 
   const gross = calcGrossSalary({

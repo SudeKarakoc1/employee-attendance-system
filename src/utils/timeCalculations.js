@@ -76,7 +76,7 @@ function calcNightHours(startIso, endIso) { //sadeec dosya içinde kulanılan ya
   while (current < end) {  //şimdiki saat çıkış saatine gelene kadar çalışan
     const hour = current.getHours();  //o anki dakikanın hangi saat olduğu 0-24
     // 22:00 - 23:59 arası VEYA 00:00 - 05:59 arası gece vardiyasıdır
-    if (hour >= nightStartHour || hour < nightEndHour) { //gecemesaisi //gecemesaisi
+    if (hour >= nightStartHour || hour < nightEndHour) { //gecemesaisi
       nightMinutes += 1;
     }
     current.setMinutes(current.getMinutes() + 1);// saati 1 dk ileri sarar

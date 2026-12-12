@@ -1,5 +1,5 @@
 // Sahip: Öğrenci 3
-// Devam raporu: tarih aralığına göre çalışan bazında devam/devamsızlık özeti (salt okunur)
+// Devam raporu: tarih aralığına göre çalışan bazında devam/devamsızlık özeti; detayda kayıt düzenleme/silme (admin)
 import { useEffect, useState } from 'react';
 import * as userService from '../../services/userService';
 import * as attendanceService from '../../services/attendanceService';
@@ -10,6 +10,7 @@ import { isValidDate, isBefore } from '../../utils/validators';
 import { getWorkingDays, getAbsentDays, sumHours } from '../../utils/timeCalculations';
 import StatSummaryCard from '../../components/ui/StatSummaryCard';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
+import AttendanceEditModal from '../../components/admin/AttendanceEditModal';
 import './AttendanceReport.css';
 
 const formatHours = (h) => (Number(h) || 0).toFixed(2);
@@ -94,7 +95,7 @@ async function fetchAttendanceReport(from, to) {
 }
 
 export default function AttendanceReport() {
-  const { showAlert } = useAlert();
+  const { showAlert, confirm } = useAlert();
 
   const [fromInput, setFromInput] = useState(firstDayOfMonth);
   const [toInput, setToInput] = useState(() => toDateStr());
@@ -107,6 +108,10 @@ export default function AttendanceReport() {
   const [error, setError] = useState(null);
   // '' = Tüm çalışanlar (detay gösterilmez); aksi halde seçili çalışanın id'si (string).
   const [selectedUserId, setSelectedUserId] = useState('');
+  // Kayıt güncelleme/silme sonrası raporu yeniden yüklemek için artırılır.
+  const [reloadKey, setReloadKey] = useState(0);
+  // Düzenlenen devam kaydı; null ise düzenleme modalı kapalı.
+  const [editingRecord, setEditingRecord] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -131,7 +136,7 @@ export default function AttendanceReport() {
     return () => {
       active = false;
     };
-  }, [query, showAlert]);
+  }, [query, reloadKey, showAlert]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -159,6 +164,31 @@ export default function AttendanceReport() {
     report && selectedUserId
       ? (report.rows.find((r) => String(r.userId) === selectedUserId) ?? null)
       : null;
+
+  const handleSaved = () => {
+    setEditingRecord(null);
+    setReloadKey((k) => k + 1);
+    showAlert('Kayıt güncellendi', 'success');
+  };
+
+  const handleDelete = async (record) => {
+    const name = selectedRow?.name ?? 'Çalışan';
+    const ok = await confirm({
+      title: 'Kaydı sil',
+      message: `${name} adlı çalışanın ${record.date} tarihli kaydı silinecek. Bu işlem geri alınamaz. Devam edilsin mi?`,
+      confirmText: 'Sil',
+      cancelText: 'Vazgeç',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await attendanceService.remove(record.id);
+      setReloadKey((k) => k + 1);
+      showAlert('Kayıt silindi', 'success');
+    } catch (err) {
+      showAlert(err.message || 'Kayıt silinemedi', 'error');
+    }
+  };
 
   return (
     <section className="page">
@@ -329,10 +359,25 @@ export default function AttendanceReport() {
                   ))}
                 </ul>
               )}
-              <AttendanceTable records={selectedRow.records} readOnly />
+              <AttendanceTable
+                records={selectedRow.records}
+                readOnly={false}
+                onEdit={setEditingRecord}
+                onDelete={handleDelete}
+              />
             </div>
           )}
         </>
+      )}
+
+      {editingRecord && (
+        <AttendanceEditModal
+          key={editingRecord.id}
+          open
+          record={editingRecord}
+          onClose={() => setEditingRecord(null)}
+          onSaved={handleSaved}
+        />
       )}
     </section>
   );

@@ -3,7 +3,7 @@
 > Bu doküman projenin **tek doğruluk kaynağıdır**. Kod yazmadan önce okunur.
 > Mimariyi etkileyen her karar burada güncellenir ve `docs/changelog/` altına kayıt düşülür.
 
-**Son güncelleme:** 2026-10-26 (Öğrenci 1) – klasör yapısı toparlandı (routes/, components/layout|ui, styles/, data/)
+**Son güncelleme:** 2026-12-14 (Öğrenci 1) – bileşen ve hesaplama sözleşmeleri güncellendi
 
 ---
 
@@ -87,7 +87,8 @@ employee-attendance-system/
     │   │   ├── ClockInOutCard.jsx # Giriş/çıkış butonu + canlı sayaç (Ö2)
     │   │   └── AttendanceTable.jsx# Kayıt tablosu; readOnly prop'u ile (Ö2)
     │   └── admin/
-    │       └── EmployeeFormModal.jsx # Çalışan ekle/düzenle formu (Ö3)
+    │       ├── EmployeeFormModal.jsx # Çalışan ekle/düzenle formu (Ö3)
+    │       └── AttendanceEditModal.jsx # Devam kaydı düzenleme formu (Ö3)
     │
     ├── context/
     │   ├── AuthContext.jsx        # Oturum, rol, login/register/logout (Ö1)
@@ -293,6 +294,14 @@ Buton sınıfları: `.btn`, `.btn--ghost`, `.btn--danger`, `:disabled`. Form sı
 
 Üstte `Navbar`, solda `Sidebar`, ortada `<Outlet />`. Sidebar menüsü `user.role`'e göre `constants.js`'teki `MENU_ITEMS`'dan üretilir. Öğrenci 2 ve 3 yeni sayfa eklerken sadece `MENU_ITEMS`'a satır ekler.
 
+### 7.5 `StatSummaryCard` (Ö3)
+
+```jsx
+StatSummaryCard({ title, value, hint })
+```
+
+`title` kart başlığını, `value` özet değeri gösterir. `hint` isteğe bağlı açıklamadır; yalnızca doluysa render edilir.
+
 ---
 
 ## 8. Servis Katmanı
@@ -378,7 +387,7 @@ isBefore(isoA, isoB)
 diffInMinutes(startIso, endIso)     // number
 minutesToHours(minutes)             // number, 2 ondalık
 formatDuration(minutes)             // "8s 30dk"
-calcDailyHours(record)              // { regular, overtime, night }  saat cinsinden
+calcDailyHours(record)              // { regular, overtime, night, total }  saat cinsinden
 sumHours(records)                   // { regular, overtime, night, total }
 getWorkingDays(from, to)            // ["YYYY-MM-DD", ...]  Pzt–Cum
 getAbsentDays(records, from, to)    // çalışma günü olup kaydı olmayan günler
@@ -390,7 +399,7 @@ hasOverlap(newRecord, existing)     // çakışma kontrolü
 ```js
 calcGrossSalary({ regularHours, overtimeHours, nightHours, hourlyRate })  // number
 calcNetSalary(gross, deductionRate = DEDUCTION_RATE)                      // number
-buildPayrollRow(user, records, from, to)   // { userId, name, regular, overtime, night, gross, net, absentDays }
+buildPayrollRow(user, records, from, to)   // { userId, name, regular, overtime, night, gross, net, absentDays: string[] }
 ```
 
 ### 9.4 `dateUtils.js` (Ö1, ortak kullanım)

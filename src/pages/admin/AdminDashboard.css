@@ -1,0 +1,123 @@
+/* Yönetici paneli stilleri (Öğrenci 3) */
+
+.admindash__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admindash__header h1 {
+  margin: 0;
+}
+
+.admindash__filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.admindash__filters .form__field {
+  margin: 0;
+}
+
+.admindash__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admindash__error p {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.admindash__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admindash__trend,
+.admindash__quick {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+
+.admindash__trend h2,
+.admindash__quick h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.admindash__trend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.admindash__trend-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 5.5rem 4rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admindash__trend-date {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.admindash__bar-track {
+  height: 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.admindash__bar {
+  height: 100%;
+  background: var(--color-primary, var(--color-text-muted));
+}
+
+.admindash__trend-hours,
+.admindash__trend-people {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.admindash__note {
+  margin: 0.75rem 0 0;
+}
+
+.admindash__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .admindash__trend-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .admindash__trend-hours,
+  .admindash__trend-people {
+    text-align: left;
+  }
+}

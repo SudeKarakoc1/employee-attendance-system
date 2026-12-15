@@ -3,7 +3,7 @@
 > Bu doküman projenin **tek doğruluk kaynağıdır**. Kod yazmadan önce okunur.
 > Mimariyi etkileyen her karar burada güncellenir ve `docs/changelog/` altına kayıt düşülür.
 
-**Son güncelleme:** 2026-12-14 (Öğrenci 1) – bileşen ve hesaplama sözleşmeleri güncellendi
+**Son güncelleme:** 2026-12-15 (Öğrenci 1) – GuestRoute rol kuralı ve CSV dışa aktarma sözleşmesi güncellendi
 
 ---
 
@@ -88,7 +88,8 @@ employee-attendance-system/
     │   │   └── AttendanceTable.jsx# Kayıt tablosu; readOnly prop'u ile (Ö2)
     │   └── admin/
     │       ├── EmployeeFormModal.jsx # Çalışan ekle/düzenle formu (Ö3)
-    │       └── AttendanceEditModal.jsx # Devam kaydı düzenleme formu (Ö3)
+    │       ├── AttendanceEditModal.jsx # Devam kaydı düzenleme formu (Ö3)
+    │       └── ExportButtons.jsx     # CSV indirme ve yazdırma butonları (Ö3)
     │
     ├── context/
     │   ├── AuthContext.jsx        # Oturum, rol, login/register/logout (Ö1)
@@ -120,7 +121,8 @@ employee-attendance-system/
         ├── dateUtils.js           # toLocalIso, toDateStr — §4 formatlarını üretir (Ö1, ortak kullanım)
         ├── validators.js          # Form doğrulama (Ö1; tarih doğrulamaları Ö2 ekler)
         ├── timeCalculations.js    # Süre, mesai, gece, devamsızlık hesabı (Ö2)
-        └── salaryEngine.js        # Brüt/net bordro hesabı (Ö3)
+        ├── salaryEngine.js        # Brüt/net bordro hesabı (Ö3)
+        └── csvExport.js           # CSV metni üretimi (Ö3)
 ```
 
 **Not:** Önceki taslaktaki `services/db.js` adı `services/api.js` olarak değiştirildi. Dosya bir axios yapılandırmasıdır, DB değil.
@@ -287,7 +289,7 @@ Buton sınıfları: `.btn`, `.btn--ghost`, `.btn--danger`, `:disabled`. Form sı
 
 `allowedRoles` verilmezse sadece giriş kontrolü yapar. `loading` iken hiçbir şey render etmez (yanlış yönlendirmeyi önler).
 
-`GuestRoute` tersidir: `/login` ve `/register` için. Girişli kullanıcıyı önce `location.state.from` (ProtectedRoute'un bıraktığı hedef), yoksa `HOME_BY_ROLE[role]`'a yönlendirir. **Login ve Register sayfaları `navigate()` çağırmaz**; tek yönlendirme noktası GuestRoute'tur. Aksi halde iki yönlendirme yarışır ve `state.from` kaybolur (E2E testinde yakalandı).
+`GuestRoute` tersidir: `/login` ve `/register` için. Girişli kullanıcıyı, `location.state.from` (ProtectedRoute'un bıraktığı hedef) yalnızca rolünün rota alanıyla uyumluysa bu hedefe yönlendirir (`/admin` veya `/admin/*` yalnızca admin; `/employee` veya `/employee/*` yalnızca employee). Hedef rolüyle uyumlu değilse `HOME_BY_ROLE[role]` kullanılır. **Login ve Register sayfaları `navigate()` çağırmaz**; tek yönlendirme noktası GuestRoute'tur. Aksi halde iki yönlendirme yarışır ve `state.from` kaybolur (E2E testinde yakalandı).
 `/` rotası `routes/AppRoutes.jsx` içindeki `HomeRedirect` ile role göre yönlenir. `App.jsx` yalnızca provider'ları ve `BrowserRouter`'ı kurar; **yeni rota `routes/AppRoutes.jsx`'e eklenir**.
 
 ### 7.4 `Layout`
@@ -427,6 +429,14 @@ export const DEDUCTION_RATE = 0.15;
 export const WORKING_DAYS = [1, 2, 3, 4, 5]; // Pzt–Cum (Date.getDay)
 export const CURRENCY = 'TRY';
 ```
+
+### 9.6 `csvExport.js` (Ö3)
+
+```js
+buildCsv(headers, rows)             // CSV metni üretir (ayraç `;`, ondalık `,`)
+```
+
+Fonksiyon yalnızca CSV metnini üretir; UTF-8 BOM indirme sırasında `ExportButtons` tarafından eklenir.
 
 ---
 

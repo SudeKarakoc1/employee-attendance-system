@@ -1,5 +1,5 @@
 // Sadece girişsiz kullanıcılar için (login, register).
-// Girişli kullanıcıyı önce geldiği sayfaya (ProtectedRoute'un bıraktığı state.from), yoksa rolüne göre paneline yönlendirir.
+// Girişli kullanıcıyı, geldiği sayfa rolüyle uyumluysa oraya; değilse rol paneline yönlendirir.
 // Login/Register sayfaları navigate() çağırmaz; tek yönlendirme noktası burasıdır (yarış durumu önlemi).
 // Sahip: Öğrenci 1
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
@@ -14,7 +14,14 @@ export default function GuestRoute() {
 
   if (isAuthenticated) {
     const from = location.state?.from?.pathname;
-    return <Navigate to={from ?? HOME_BY_ROLE[user.role] ?? ROUTES.LOGIN} replace />;
+    const roleHome = HOME_BY_ROLE[user?.role];
+    const canReturnToFrom =
+      typeof from === 'string' &&
+      typeof roleHome === 'string' &&
+      (from === roleHome || from.startsWith(`${roleHome}/`));
+    const target = canReturnToFrom ? from : roleHome ?? ROUTES.LOGIN;
+
+    return <Navigate to={target} replace />;
   }
 
   return <Outlet />;

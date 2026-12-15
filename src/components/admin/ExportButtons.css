@@ -1,0 +1,42 @@
+/* Sahip: Öğrenci 3 */
+.exportbar {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+/* Yazdırma: yalnızca @media print içinde; ekran görünümü etkilenmez. */
+@media print {
+  .print-hide {
+    display: none !important;
+  }
+
+  /* Girişli sayfa çerçevesi (Layout.jsx): Navbar ve Sidebar gizlenir */
+  .navbar,
+  .sidebar {
+    display: none !important;
+  }
+
+  .layout,
+  .layout__body {
+    display: block;
+    min-height: 0;
+  }
+
+  .layout__main {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

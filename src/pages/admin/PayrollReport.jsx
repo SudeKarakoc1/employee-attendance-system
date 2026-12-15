@@ -9,6 +9,7 @@ import { toDateStr } from '../../utils/dateUtils';
 import { isValidDate, isBefore } from '../../utils/validators';
 import { buildPayrollRow } from '../../utils/salaryEngine';
 import StatSummaryCard from '../../components/ui/StatSummaryCard';
+import ExportButtons from '../../components/admin/ExportButtons';
 import './PayrollReport.css';
 
 const currencyFormatter = new Intl.NumberFormat('tr-TR', {
@@ -142,7 +143,7 @@ export default function PayrollReport() {
         <h1>Bordro Raporu</h1>
       </header>
 
-      <form className="payroll__filters" onSubmit={handleSubmit}>
+      <form className="payroll__filters print-hide" onSubmit={handleSubmit}>
         <div className="form__field">
           <label htmlFor="payroll-from">Başlangıç</label>
           <input
@@ -216,6 +217,39 @@ export default function PayrollReport() {
               </p>
             </div>
           )}
+
+          <ExportButtons
+            filename={`bordro_${report.from}_${report.to}.csv`}
+            headers={[
+              'Ad Soyad',
+              'Normal (saat)',
+              'Mesai (saat)',
+              'Gece (saat)',
+              'Brüt (TRY)',
+              'Net (TRY)',
+              'Devamsız gün',
+            ]}
+            rows={[
+              ...report.rows.map((row) => [
+                row.name,
+                row.regular,
+                row.overtime,
+                row.night,
+                row.gross,
+                row.net,
+                String(row.absentDays.length),
+              ]),
+              [
+                'Toplam',
+                report.totals.regular,
+                report.totals.overtime,
+                report.totals.night,
+                report.totals.gross,
+                report.totals.net,
+                String(report.totals.absent),
+              ],
+            ]}
+          />
 
           <div className="payroll-table-wrap">
             <table className="payroll-table">

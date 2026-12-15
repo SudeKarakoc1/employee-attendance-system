@@ -11,6 +11,7 @@ import { getWorkingDays, getAbsentDays, sumHours } from '../../utils/timeCalcula
 import StatSummaryCard from '../../components/ui/StatSummaryCard';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import AttendanceEditModal from '../../components/admin/AttendanceEditModal';
+import ExportButtons from '../../components/admin/ExportButtons';
 import './AttendanceReport.css';
 
 const formatHours = (h) => (Number(h) || 0).toFixed(2);
@@ -196,7 +197,7 @@ export default function AttendanceReport() {
         <h1>Devam Raporu</h1>
       </header>
 
-      <form className="attreport__filters" onSubmit={handleSubmit}>
+      <form className="attreport__filters print-hide" onSubmit={handleSubmit}>
         <div className="form__field">
           <label htmlFor="attreport-from">Başlangıç</label>
           <input
@@ -276,7 +277,28 @@ export default function AttendanceReport() {
             </div>
           )}
 
-          <div className="form__field attreport__select">
+          <ExportButtons
+            filename={`devam_raporu_${report.from}_${report.to}.csv`}
+            headers={['Ad Soyad', 'Gelinen gün', 'Devamsız gün', 'Devam oranı', 'Toplam saat']}
+            rows={[
+              ...report.rows.map((row) => [
+                row.name,
+                String(row.attendedDays),
+                String(row.absentDays.length),
+                formatRate(row.rate),
+                row.totalHours,
+              ]),
+              [
+                'Toplam',
+                String(report.totals.attended),
+                String(report.totals.absent),
+                formatRate(report.averageRate),
+                report.totals.hours,
+              ],
+            ]}
+          />
+
+          <div className="form__field attreport__select print-hide">
             <label htmlFor="attreport-employee">Çalışan</label>
             <select
               id="attreport-employee"
@@ -301,7 +323,7 @@ export default function AttendanceReport() {
                   <th>Devamsız gün</th>
                   <th>Devam oranı</th>
                   <th>Toplam saat</th>
-                  <th>İşlem</th>
+                  <th className="print-hide">İşlem</th>
                 </tr>
               </thead>
               <tbody>
@@ -317,7 +339,7 @@ export default function AttendanceReport() {
                       <td>{row.absentDays.length}</td>
                       <td>{formatRate(row.rate)}</td>
                       <td>{formatHours(row.totalHours)}</td>
-                      <td>
+                      <td className="print-hide">
                         <button
                           type="button"
                           className="btn btn--ghost"
@@ -338,14 +360,14 @@ export default function AttendanceReport() {
                   <td>{report.totals.absent}</td>
                   <td>{formatRate(report.averageRate)}</td>
                   <td>{formatHours(report.totals.hours)}</td>
-                  <td />
+                  <td className="print-hide" />
                 </tr>
               </tfoot>
             </table>
           </div>
 
           {selectedRow && (
-            <div className="card attreport__detail">
+            <div className="card attreport__detail print-hide">
               <h2>
                 {selectedRow.name} – {period}
               </h2>

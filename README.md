@@ -83,10 +83,68 @@ Yeni çalışan hesabı için Kayıt Ol sayfası kullanılır; admin hesabı yal
 - Teslim öncesi `npm run lint` ve `npm run build` temiz olmalı.
 
 ## Roller
-<!-- TODO (Ö3) -->
+
+| İşlem                                  | admin | employee                         |
+|----------------------------------------|:-----:|:--------------------------------:|
+| Giriş / çıkış (login, logout)          |  ✔    |  ✔                               |
+| Kayıt Ol ile hesap açma                |  –    |  ✔ (girişsiz, yalnızca employee) |
+| Clock in / clock out                   |  –    |  ✔ (yalnızca kendisi)            |
+| Kendi devam kayıtlarını görme          |  –    |  ✔                               |
+| Tüm devam kayıtlarını görme            |  ✔    |  –                               |
+| Devam kaydı düzenleme / silme          |  ✔    |  –                               |
+| Çalışan ekleme / düzenleme / silme     |  ✔    |  –                               |
+| Bordro ve devam raporları              |  ✔    |  –                               |
+| Yönetici paneli                        |  ✔    |  –                               |
+
+- Admin clock in / clock out yapmaz.
+- Çalışan kendi kaydını düzenleyemez ve silemez (sahte mesai önlemi); düzeltme için yöneticiye başvurur.
+- Seed admin (`admin@eas.local`) silinemez, e-postası ve şifresi değiştirilemez. Admin kendi hesabını da silemez.
+- Yetki rota düzeyinde `ProtectedRoute` ile kontrol edilir; yanlış rol `/unauthorized` sayfasına yönlenir. Ayrıntı: `docs/ARCHITECTURE.md` §5–§6.
 
 ## Özellikler
-<!-- TODO (Ö3) -->
+
+### Çalışan portalı
+
+- **Panel** (`/employee`): Clock in / clock out butonu, açık kayıt için canlı sayaç; bugünkü özet (toplam, normal, fazla mesai, gece saati); son 5 günün kayıtları.
+- **Unutulmuş kayıt uyarısı:** Açık kayıt 16 saatten uzun süredir açıksa uyarı çıkar ve clock out devre dışı kalır; kapatma için yöneticiye başvurulur (eşik `STALE_OPEN_RECORD_HOURS`, öneri).
+- **Kayıtlarım** (`/employee/records`): Tarih aralığı filtresi, Temizle, "Bu Hafta" / "Bu Ay" hızlı filtreleri; toplam, normal, fazla mesai ve gece saati kartları; aralık seçiliyse devamsız gün sayısı ve tarihleri. Tablo salt okunurdur.
+
+### Admin paneli
+
+- **Yönetici Paneli** (`/admin`): Tarih aralığı seçimi (varsayılan: ayın ilk günü – bugün). Kartlar: toplam çalışan, bugün giriş yapan, açık kayıt, toplam çalışma saati, fazla mesai, ortalama devam oranı. Günlük çalışma trendi: her iş günü için saat çubuğu ve o gün kaydı olan kişi sayısı (en fazla son 31 iş günü). Çalışanlar, Bordro ve Devam Raporu için hızlı erişim.
+- **Çalışanlar** (`/admin/employees`): Kullanıcı listesi (ad, e-posta, rol, unvan, saatlik ücret). Modal formla ekleme ve düzenleme; e-posta benzersizliği ve şifre kuralı kontrol edilir, düzenlemede boş bırakılan şifre değişmez. Silme onay penceresiyle yapılır ve çalışanın tüm devam kayıtlarını da siler. Seed admin ve oturumdaki admin "Korumalı" işaretlidir.
+- **Bordro** (`/admin/payroll`): Tarih aralığına göre çalışan başına normal, fazla mesai ve gece saati, brüt, net, devamsız gün; toplam satırı. Toplam brüt, toplam net ve toplam mesai kartları. Açık kaydı olan çalışanlar için uyarı.
+- **Devam Raporu** (`/admin/attendance`): Çalışan başına gelinen gün, devamsız gün, devam oranı, toplam saat; toplam satırı. Toplam devamsız gün, ortalama devam oranı, toplam çalışma saati ve açık kayıt kartları. "Detay" ile seçilen çalışanın devamsız tarihleri ve kayıt tablosu açılır; kayıt buradan **düzenlenir** (giriş, çıkış, not; çakışma kontrolüyle) veya onayla **silinir**.
+- **CSV indir / Yazdır** (Bordro ve Devam Raporu, veri varken): CSV Türkçe Excel uyumludur (ayraç `;`, ondalık virgül, UTF-8 BOM); dosya adı `bordro_<başlangıç>_<bitiş>.csv` veya `devam_raporu_<başlangıç>_<bitiş>.csv`. Yazdır, tarayıcının yazdırma penceresini açar; menü, filtreler ve butonlar çıktıda gizlenir.
+
+Raporlar yalnızca `employee` rolündeki kullanıcıları kapsar.
+
+## İş Kuralları
+
+| Kural                          | Değer / Davranış                                                              | Durum                          |
+|--------------------------------|-------------------------------------------------------------------------------|--------------------------------|
+| Günlük normal çalışma          | 8 saat (`WORK_HOURS_PER_DAY`)                                                 | Kabul                          |
+| Fazla mesai                    | Günde 8 saati aşan kısım, ×1.5 (`OVERTIME_MULTIPLIER`)                        | Kabul                          |
+| Çalışma günleri                | Pazartesi–Cuma (`WORKING_DAYS`)                                               | Kabul                          |
+| Devamsızlık                    | Çalışma günü olup hiç kaydı olmayan gün; gelecek günler sayılmaz              | Kabul                          |
+| Açık kayıt                     | Kullanıcı başına en fazla 1; açık kayıt varken clock in engellenir            | Kabul                          |
+| Para birimi                    | TRY (`CURRENCY`), `Intl.NumberFormat('tr-TR')`                                | Kabul                          |
+| Gece mesaisi                   | 22:00–06:00 arası saatler, ×1.25 (`NIGHT_SHIFT`)                              | **Öneri, ekip onayı bekliyor** |
+| Net maaş                       | Brüt × (1 − 0,15) (`DEDUCTION_RATE`)                                          | **Öneri, ekip onayı bekliyor** |
+| Gece + fazla mesai çakışması   | Fazla mesaiye düşen gece saatleri yalnızca ×1.5 ile ödenir, ayrıca gece primi eklenmez | **Öneri, ekip onayı bekliyor** |
+
+- Brüt = saatlik ücret × (normal saat + fazla mesai × 1.5 + fazla mesaiyle çakışmayan gece saati × 0.25).
+- Bordrodaki "Gece (saat)" sütunu toplam gece saatini gösterir; brüte yalnızca fazla mesaiyle çakışmayan kısım prim olarak girer.
+- Gece yarısını geçen vardiya giriş gününe sayılır. Devamsızlık için ayrıca kesinti yapılmaz.
+- Değerler `src/utils/constants.js` içinden okunur; ayrıntı `docs/ARCHITECTURE.md` §10.
+
+## Bilinen Sınırlar
+
+- CSV dışa aktarma yalnızca özet satırlarını ve toplam satırını içerir; çalışan detay kayıtları dahil değildir.
+- Kapanmamış (`clockOut: null`) kayıt 0 saat sayılır ve o gün devamsız sayılmaz. Bordro ve Devam Raporu bu durumda uyarı gösterir.
+- Kayıtlar giriş gününe (`date`) göre filtrelenir; rapor başlangıç tarihinden önce açılıp hâlâ kapanmamış kayıtlar rapora girmez.
+- Şifreler düz metin tutulur (bkz. Kurulum › Veritabanı).
+- Çalışan silinince devam kayıtlarının da silinmesi (cascade) kod incelemesiyle sözleşmeye (`docs/ARCHITECTURE.md` §4.3, §8.2) uygundur; tarayıcıda test edilmemiştir.
 
 ## Ekran Görüntüleri
 <!-- TODO (Ö3) -->

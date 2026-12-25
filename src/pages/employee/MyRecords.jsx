@@ -8,6 +8,7 @@ import { getByUser } from '../../services/attendanceService';
 import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { sumHours, getAbsentDays } from '../../utils/timeCalculations';
 import { toDateStr } from '../../utils/dateUtils';
+import './EmployeePages.css';
 
 export default function MyRecords() {
   const { user } = useAuth();
@@ -114,16 +115,16 @@ export default function MyRecords() {
 
   return (
     <section className="page">
-      <header style={{ marginBottom: '1.5rem' }}>
+      <header className="emp-page__header">
         <h1>Devam ve Mesai Kayıtlarım</h1>
         <p className="muted">Geçmiş çalışma sürelerinizi, fazla mesailerinizi ve devam durumunuzu inceleyin.</p>
       </header>
 
       {/* FİLTRELEME ALANI */}
-      <div className="card" style={{ marginBottom: '1.5rem', padding: '1.25rem' }}>
-        <form onSubmit={handleFilter} style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end' }}>
+      <div className="card emp-filter">
+        <form onSubmit={handleFilter} className="emp-filter__form">
           <div>
-            <label htmlFor="filter-from" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.25rem' }} className="muted">
+            <label htmlFor="filter-from" className="muted emp-filter__label">
               Başlangıç Tarihi
             </label>
             <input
@@ -131,12 +132,11 @@ export default function MyRecords() {
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              style={{ padding: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius)' }}
             />
           </div>
 
           <div>
-            <label htmlFor="filter-to" style={{ display: 'block', fontSize: '0.85rem', marginBottom: '0.25rem' }} className="muted">
+            <label htmlFor="filter-to" className="muted emp-filter__label">
               Bitiş Tarihi
             </label>
             <input
@@ -144,24 +144,23 @@ export default function MyRecords() {
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              style={{ padding: '0.5rem', border: '1px solid var(--color-border)', borderRadius: 'var(--radius)' }}
             />
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button type="submit" className="btn" style={{ padding: '0.5rem 1rem' }}>
+          <div className="emp-filter__actions">
+            <button type="submit" className="btn">
               Filtrele
             </button>
-            <button type="button" className="btn btn--ghost" onClick={handleReset} style={{ padding: '0.5rem 1rem' }}>
+            <button type="button" className="btn btn--ghost" onClick={handleReset}>
               Temizle
             </button>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', marginLeft: 'auto' }}>
-            <button type="button" className="btn btn--ghost" onClick={setThisWeek} style={{ fontSize: '0.85rem', padding: '0.4rem 0.75rem' }}>
+          <div className="emp-filter__quick">
+            <button type="button" className="btn btn--ghost" onClick={setThisWeek}>
               Bu Hafta
             </button>
-            <button type="button" className="btn btn--ghost" onClick={setThisMonth} style={{ fontSize: '0.85rem', padding: '0.4rem 0.75rem' }}>
+            <button type="button" className="btn btn--ghost" onClick={setThisMonth}>
               Bu Ay
             </button>
           </div>
@@ -169,48 +168,40 @@ export default function MyRecords() {
       </div>
 
       {/* ÖZET KARTLARI */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-        }}
-      >
-        <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: '0.85rem' }}>Toplam Çalışma</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '0.25rem' }}>{summary.total} saat</div>
+      <div className="emp-stats">
+        <div className="card emp-stat">
+          <div className="muted emp-stat__label">Toplam Çalışma</div>
+          <div className="emp-stat__value">{summary.total} saat</div>
         </div>
 
-        <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: '0.85rem' }}>Normal Mesai</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '0.25rem' }}>{summary.regular} saat</div>
+        <div className="card emp-stat">
+          <div className="muted emp-stat__label">Normal Mesai</div>
+          <div className="emp-stat__value">{summary.regular} saat</div>
         </div>
 
-        <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: '0.85rem' }}>Fazla Mesai</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '0.25rem', color: summary.overtime > 0 ? 'var(--color-warning)' : 'inherit' }}>
+        <div className="card emp-stat">
+          <div className="muted emp-stat__label">Fazla Mesai</div>
+          <div className={summary.overtime > 0 ? 'emp-stat__value emp-stat__value--warning' : 'emp-stat__value'}>
             {summary.overtime > 0 ? `+${summary.overtime} saat` : '0 saat'}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-          <div className="muted" style={{ fontSize: '0.85rem' }}>Gece Vardiyası</div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '0.25rem', color: summary.night > 0 ? '#5b21b6' : 'inherit' }}>
+        <div className="card emp-stat">
+          <div className="muted emp-stat__label">Gece Vardiyası</div>
+          <div className={summary.night > 0 ? 'emp-stat__value emp-stat__value--night' : 'emp-stat__value'}>
             {summary.night} saat
           </div>
         </div>
 
         {from && to && (
-          <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div className="muted" style={{ fontSize: '0.85rem' }}>Devamsızlık</div>
+          <div className="card emp-stat">
+            <div className="muted emp-stat__label">Devamsızlık</div>
             <div
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                marginTop: '0.25rem',
-                color: absentDays.length > 0 ? 'var(--color-danger)' : 'var(--color-success)',
-              }}
+              className={
+                absentDays.length > 0
+                  ? 'emp-stat__value emp-stat__value--danger'
+                  : 'emp-stat__value emp-stat__value--ok'
+              }
             >
               {absentDays.length} gün
             </div>
@@ -220,16 +211,7 @@ export default function MyRecords() {
 
       {/* DEVAMSIZLIK UYARI ŞERİDİ (Varsa) */}
       {absentDays.length > 0 && (
-        <div
-          style={{
-            background: '#fee2e2',
-            color: '#991b1b',
-            padding: '0.75rem 1rem',
-            borderRadius: 'var(--radius)',
-            marginBottom: '1.5rem',
-            fontSize: '0.9rem',
-          }}
-        >
+        <div className="emp-alert emp-alert--danger">
           <strong>Dikkat:</strong> Seçilen aralıkta kaydınız bulunmayan çalışma günleri: {absentDays.join(', ')}
         </div>
       )}

@@ -5,7 +5,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
 }
 
 .admindash__header h1 {
@@ -15,9 +16,9 @@
 .admindash__filters {
   display: flex;
   align-items: flex-end;
-  gap: 1rem;
+  gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 20px;
 }
 
 .admindash__filters .form__field {
@@ -29,7 +30,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 20px;
 }
 
 .admindash__error p {
@@ -40,23 +41,24 @@
 .admindash__stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .admindash__trend,
 .admindash__quick {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow);
-  margin-bottom: 1rem;
+  margin-bottom: 20px;
 }
 
 .admindash__trend h2,
 .admindash__quick h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.1rem;
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .admindash__trend-list {
@@ -65,7 +67,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 10px;
 }
 
 .admindash__trend-row {
@@ -76,21 +78,22 @@
 }
 
 .admindash__trend-date {
-  font-size: 0.9rem;
+  font-size: 14px;
   white-space: nowrap;
 }
 
 .admindash__bar-track {
-  height: 0.75rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  height: 10px;
+  background: var(--color-row-line);
+  border: none;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .admindash__bar {
   height: 100%;
-  background: var(--color-primary, var(--color-text-muted));
+  background: var(--color-primary);
+  border-radius: 999px;
 }
 
 .admindash__trend-hours,
@@ -98,17 +101,17 @@
   text-align: right;
   white-space: nowrap;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .admindash__note {
-  margin: 0.75rem 0 0;
+  margin: 12px 0 0;
 }
 
 .admindash__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 @media (max-width: 600px) {

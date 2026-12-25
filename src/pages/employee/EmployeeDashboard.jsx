@@ -10,6 +10,7 @@ import AttendanceTable from '../../components/attendance/AttendanceTable';
 import { toDateStr } from '../../utils/dateUtils';
 import { sumHours } from '../../utils/timeCalculations';
 import { STALE_OPEN_RECORD_HOURS } from '../../utils/constants';
+import './EmployeePages.css';
 
 export default function EmployeeDashboard() {
   const { user } = useAuth();
@@ -84,7 +85,7 @@ export default function EmployeeDashboard() {
 
   return (
     <section className="page">
-      <header style={{ marginBottom: '1.5rem' }}>
+      <header className="emp-page__header">
         <h1>Hoş Geldiniz, {user?.name || 'Çalışan'}</h1>
         <p className="muted">
           {user?.position || 'Personel'} &bull; Saatlik Ücret: {user?.hourlyRate || 0} TL
@@ -94,20 +95,10 @@ export default function EmployeeDashboard() {
       {loading ? (
         <p className="muted">Yükleniyor...</p>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+        <div className="emp-dash__stack">
           {/* ÇIKIŞI UNUTULMUŞ AÇIK KAYIT UYARISI */}
           {hasStaleOpenRecord && (
-            <div
-              role="alert"
-              style={{
-                background: '#fef3c7',
-                color: '#92400e',
-                border: '1px solid #f59e0b',
-                padding: '0.85rem 1rem',
-                borderRadius: 'var(--radius)',
-                fontSize: '0.925rem',
-              }}
-            >
+            <div role="alert" className="emp-alert emp-alert--warning">
               <strong>Uyarı:</strong> {openRecord.date} tarihinde başlayan kaydınız{' '}
               {STALE_OPEN_RECORD_HOURS} saatten uzun süredir açık. Kaydın kapatılması ve saat
               düzeltmesi için lütfen yöneticinize başvurun.
@@ -115,14 +106,7 @@ export default function EmployeeDashboard() {
           )}
 
           {/* ÜST BÖLÜM: Giriş/Çıkış Kartı ve Günlük Özet Kartları */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '1.5rem',
-              alignItems: 'start',
-            }}
-          >
+          <div className="emp-dash__grid">
             {/* Giriş / Çıkış Butonu ve Canlı Sayaç */}
             <ClockInOutCard
               openRecord={openRecord}
@@ -131,24 +115,24 @@ export default function EmployeeDashboard() {
             />
 
             {/* Bugünkü Çalışma Özeti Kartı */}
-            <div className="card" style={{ padding: '1.5rem' }}>
-              <h3 style={{ marginBottom: '1rem' }}>Bugünkü Özet ({todayStr})</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>
+            <div className="card emp-summary">
+              <h3 className="emp-summary__title">Bugünkü Özet ({todayStr})</h3>
+              <div className="emp-summary__list">
+                <div className="emp-summary__row">
                   <span className="muted">Toplam Çalışma:</span>
                   <strong>{todaySummary.total} saat</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>
+                <div className="emp-summary__row">
                   <span className="muted">Normal Mesai:</span>
                   <span>{todaySummary.regular} saat</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '0.5rem' }}>
+                <div className="emp-summary__row">
                   <span className="muted">Fazla Mesai:</span>
-                  <span style={{ color: todaySummary.overtime > 0 ? 'var(--color-warning)' : 'inherit', fontWeight: todaySummary.overtime > 0 ? '600' : 'normal' }}>
+                  <span className={todaySummary.overtime > 0 ? 'emp-overtime--active' : undefined}>
                     {todaySummary.overtime > 0 ? `+${todaySummary.overtime} saat` : '0 saat'}
                   </span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div className="emp-summary__row">
                   <span className="muted">Gece Vardiyası:</span>
                   <span>{todaySummary.night > 0 ? `${todaySummary.night} saat` : '0 saat'}</span>
                 </div>
@@ -158,9 +142,9 @@ export default function EmployeeDashboard() {
 
           {/* ALT BÖLÜM: Son Hareketler Tablosu */}
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <div className="emp-section__header">
               <h2>Son Hareketler</h2>
-              <span className="muted" style={{ fontSize: '0.875rem' }}>Son 5 gün listeleniyor</span>
+              <span className="muted emp-section__hint">Son 5 gün listeleniyor</span>
             </div>
             <AttendanceTable records={recentRecords} readOnly={true} />
           </div>

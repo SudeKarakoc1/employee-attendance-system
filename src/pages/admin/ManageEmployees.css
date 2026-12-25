@@ -5,7 +5,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
 }
 
 .manage-employees__header h1 {
@@ -28,37 +29,46 @@
   overflow-x: auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
+  padding: 8px 20px;
   box-shadow: var(--shadow);
 }
 
 .employees-table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
+  font-size: 14px;
   text-align: left;
 }
 
-.employees-table th,
-.employees-table td {
-  padding: 0.75rem 1rem;
+.employees-table th {
+  padding: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: transparent;
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 
-.employees-table th {
-  font-weight: 600;
-  color: var(--color-text-muted);
-  background: var(--color-bg);
+.employees-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-row-line);
+  vertical-align: middle;
 }
 
 .employees-table tbody tr:last-child td {
   border-bottom: none;
 }
 
+.employees-table tbody tr:hover {
+  background: var(--color-bg);
+}
+
 .employees-table__actions {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -69,10 +79,12 @@
 
 .badge {
   display: inline-block;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--tag-neutral-fg);
+  border: none;
+  border-radius: 999px;
+  background: var(--tag-neutral-bg);
 }

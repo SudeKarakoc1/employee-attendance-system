@@ -1,10 +1,10 @@
 /* Sahip: Öğrenci 3 */
 .exportbar {
   display: flex;
-  gap: 0.5rem;
+  gap: 8px;
   justify-content: flex-end;
   flex-wrap: wrap;
-  margin: 0.75rem 0;
+  margin: 12px 0;
 }
 
 /* Yazdırma: yalnızca @media print içinde; ekran görünümü etkilenmez. */
@@ -33,6 +33,14 @@
 
   .card {
     box-shadow: none;
+  }
+
+  .employees-table-wrap,
+  .payroll-table-wrap,
+  .attreport-table-wrap,
+  .attendance-table-container {
+    box-shadow: none;
+    overflow: visible;
   }
 
   tr {

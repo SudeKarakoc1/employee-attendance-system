@@ -3,7 +3,7 @@
 > Bu doküman projenin **tek doğruluk kaynağıdır**. Kod yazmadan önce okunur.
 > Mimariyi etkileyen her karar burada güncellenir ve `docs/changelog/` altına kayıt düşülür.
 
-**Son güncelleme:** 2026-12-15 (Öğrenci 1) – GuestRoute rol kuralı ve CSV dışa aktarma sözleşmesi güncellendi
+**Son güncelleme:** 2026-12-25 (Öğrenci 3) – Stil yaklaşımı "Düz CSS" olarak karara bağlandı, yeni görsel tema uygulandı
 
 ---
 
@@ -32,7 +32,7 @@ Proje **basit** tutulacak. Veritabanı **lokalde** çalışacak, bulut servisi k
 | HTTP        | `axios` 1.x                             | Tek instance: `src/services/api.js`                        |
 | Veritabanı  | `json-server@0.17.4` (lokal)            | `data/db.json`, port **3001**, `--watch`                   |
 | State       | React Context + hooks                   | Redux / Zustand **yok**                                    |
-| Stil        | Düz CSS (`styles/index.css` + bileşen başına `.css`) | Karar bekliyor, bkz. §13                      |
+| Stil        | Düz CSS (`styles/index.css` + bileşen başına `.css`) | Karar: Düz CSS (bkz. §13)                     |
 | Dev araçları| `concurrently`, `oxlint` (Vite şablonu) | `npm run dev` hem Vite hem json-server'ı başlatır          |
 | Tarih       | Yerleşik `Date`                         | `utils/` içinde tarih kütüphanesi **yok** (saf JS şartı)   |
 
@@ -101,7 +101,8 @@ employee-attendance-system/
     │   │   └── Register.jsx       # Sadece employee hesabı açar (Ö1)
     │   ├── employee/
     │   │   ├── EmployeeDashboard.jsx # Clock in/out + bugünkü özet (Ö2)
-    │   │   └── MyRecords.jsx      # Kendi kayıtlarını filtreleme (Ö2)
+    │   │   ├── MyRecords.jsx      # Kendi kayıtlarını filtreleme (Ö2)
+    │   │   └── EmployeePages.css  # Çalışan sayfalarının ortak stilleri (Ö2 sayfaları, tema)
     │   ├── admin/
     │   │   ├── AdminDashboard.jsx # Şirket geneli özet ve trendler (Ö3)
     │   │   ├── ManageEmployees.jsx# Çalışan CRUD (Ö3)
@@ -486,7 +487,7 @@ Bağımlılık sırası: Ö1 iskeleti, context'leri ve `constants.js`'i teslim e
 | Konu                         | Seçenekler                                  | Karar veren | Durum   |
 |------------------------------|---------------------------------------------|-------------|---------|
 | Arayüz dili                  | Türkçe / İngilizce                          | Ekip        | Açık    |
-| Stil yaklaşımı               | Düz CSS / CSS Modules / Tailwind            | Ekip        | Açık    |
+| Stil yaklaşımı               | Düz CSS / CSS Modules / Tailwind            | Ekip        | Karar: Düz CSS (2026-12-25) |
 | Gece mesaisi kuralı          | §10'daki öneri                              | Ö2 + ekip   | Açık    |
 | Net maaş kesinti oranı       | %15 sabit / kademeli                        | Ö3 + ekip   | Açık    |
 | Rubrik madde metinleri       | Madde 1–9'un tam metni buraya eklenecek     | Ö1          | Açık    |

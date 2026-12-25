@@ -1,0 +1,191 @@
+/* Çalışan portalı sayfaları stilleri (EmployeeDashboard, MyRecords) */
+
+.emp-page__header {
+  margin-bottom: 24px;
+}
+
+.emp-page__header p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.emp-dash__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.emp-alert {
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  font-size: 14px;
+}
+
+.emp-alert--warning {
+  background: var(--tag-warning-bg);
+  color: var(--tag-warning-fg);
+  border-color: #F5C9A8;
+}
+
+.emp-alert--danger {
+  background: #FDECEA;
+  color: var(--color-danger);
+  border-color: #F5C2BC;
+  margin-bottom: 24px;
+}
+
+.emp-dash__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.emp-summary__title {
+  margin-bottom: 1rem;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.emp-summary__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.emp-summary__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--color-row-line);
+  padding-bottom: 0.625rem;
+  font-size: 14px;
+}
+
+.emp-summary__row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.emp-overtime--active {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.emp-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.emp-section__header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.emp-section__hint {
+  font-size: 14px;
+}
+
+.emp-filter {
+  margin-bottom: 24px;
+}
+
+.emp-filter__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.emp-filter__label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 0.375rem;
+}
+
+.emp-filter input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.emp-filter input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15);
+}
+
+.emp-filter__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.emp-filter__quick {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.emp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.emp-stat {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.emp-stat__label {
+  font-size: 14px;
+}
+
+.emp-stat__value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.emp-stat__value--warning {
+  color: var(--color-warning);
+}
+
+.emp-stat__value--night {
+  color: var(--tag-neutral-fg);
+}
+
+.emp-stat__value--danger {
+  color: var(--color-danger);
+}
+
+.emp-stat__value--ok {
+  color: var(--color-success);
+}
+
+@media (max-width: 720px) {
+  .emp-dash__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-filter__quick {
+    margin-left: 0;
+  }
+}

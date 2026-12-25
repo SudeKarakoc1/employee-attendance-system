@@ -120,14 +120,14 @@ export default function ClockInOutCard({ openRecord, onSuccess, clockOutDisabled
           <>
             <button
               type="button"
-              className="btn btn--danger clock-card__btn"
+              className="btn clock-card__btn"
               onClick={handleClockOut}
               disabled={loading || clockOutDisabled}
             >
               {loading ? 'İşleniyor...' : 'Çıkış Yap (Clock Out)'}
             </button>
             {clockOutDisabled && (
-              <p className="muted" style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+              <p className="muted clock-card__note">
                 Bu kayıt çok uzun süredir açık. Kapatılması için yöneticinize başvurun.
               </p>
             )}

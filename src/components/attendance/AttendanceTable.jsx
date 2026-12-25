@@ -138,7 +138,6 @@ export default function AttendanceTable({
                         <button
                           type="button"
                           className="btn btn--ghost"
-                          style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
                           onClick={() => onEdit(record)}
                         >
                           Düzenle
@@ -148,7 +147,6 @@ export default function AttendanceTable({
                         <button
                           type="button"
                           className="btn btn--danger"
-                          style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}
                           onClick={() => onDelete(record)}
                         >
                           Sil

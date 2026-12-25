@@ -65,26 +65,28 @@ export default function Register() {
 
   return (
     <section className="page page--center">
-      <form className="form" onSubmit={handleSubmit} noValidate>
-        <h1>Kayıt Ol</h1>
+      <div className="auth-card">
+        <form className="form" onSubmit={handleSubmit} noValidate>
+          <h1>Kayıt Ol</h1>
 
-        {field('name', 'Ad Soyad', 'text', { autoComplete: 'name' })}
-        {field('email', 'E-posta', 'email', { autoComplete: 'email' })}
-        {field('password', 'Şifre', 'password', { autoComplete: 'new-password' })}
-        {field('passwordConfirm', 'Şifre (tekrar)', 'password', { autoComplete: 'new-password' })}
-        {field('position', 'Unvan', 'text')}
-        {field('hourlyRate', 'Saatlik ücret (TRY)', 'number', { min: 1, step: 1 })}
+          {field('name', 'Ad Soyad', 'text', { autoComplete: 'name' })}
+          {field('email', 'E-posta', 'email', { autoComplete: 'email' })}
+          {field('password', 'Şifre', 'password', { autoComplete: 'new-password' })}
+          {field('passwordConfirm', 'Şifre (tekrar)', 'password', { autoComplete: 'new-password' })}
+          {field('position', 'Unvan', 'text')}
+          {field('hourlyRate', 'Saatlik ücret (TRY)', 'number', { min: 1, step: 1 })}
 
-        <div className="form__actions">
-          <button type="submit" className="btn" disabled={submitting}>
-            {submitting ? 'Kaydediliyor…' : 'Kayıt Ol'}
-          </button>
-        </div>
+          <div className="form__actions">
+            <button type="submit" className="btn" disabled={submitting}>
+              {submitting ? 'Kaydediliyor…' : 'Kayıt Ol'}
+            </button>
+          </div>
 
-        <p className="muted">
-          Zaten hesabın var mı? <Link to={ROUTES.LOGIN}>Giriş yap</Link>
-        </p>
-      </form>
+          <p className="muted">
+            Zaten hesabın var mı? <Link to={ROUTES.LOGIN}>Giriş yap</Link>
+          </p>
+        </form>
+      </div>
     </section>
   );
 }

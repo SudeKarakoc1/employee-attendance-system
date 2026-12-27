@@ -1,5 +1,6 @@
 // Sahip: Öğrenci 3
 // Bordro raporu: tarih aralığına göre çalışan bazında brüt/net özet
+// React hook'ları, kullanıcı/devam servisleri, uyarı context'i, sabitler, doğrulama, saf JS bordro motoru ve UI bileşenleri.
 import { useEffect, useState } from 'react';
 import * as userService from '../../services/userService';
 import * as attendanceService from '../../services/attendanceService';
@@ -12,11 +13,13 @@ import StatSummaryCard from '../../components/ui/StatSummaryCard';
 import ExportButtons from '../../components/admin/ExportButtons';
 import './PayrollReport.css';
 
+// Brüt ve net tutarları Türkçe TRY para biçiminde göstermek için biçimlendirici.
 const currencyFormatter = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
   currency: CURRENCY,
 });
 
+// Saat değerlerini 2 ondalıklı metne çevirir (geçersizse 0.00).
 const formatHours = (h) => (Number(h) || 0).toFixed(2);
 
 // Varsayılan başlangıç tarihi: içinde bulunulan ayın ilk günü (YYYY-MM-DD).
@@ -27,11 +30,13 @@ function firstDayOfMonth() {
 
 // Çalışanları ve seçilen aralıktaki devam kayıtlarını paralel çeker, bordro satırlarını oluşturur.
 async function fetchPayroll(from, to) {
+  // Kullanıcılar ve tarih aralığındaki devam kayıtları paralel isteklerle çekilir.
   const [users, records] = await Promise.all([
     userService.getAll(),
     attendanceService.getAll({ from, to }),
   ]);
 
+  // Bordro yalnızca employee rolündeki çalışanlar için hesaplanır (admin kapsam dışıdır).
   const employees = users.filter((u) => u.role === ROLES.EMPLOYEE);
 
   // Devam kayıtlarını sayısal userId'ye göre grupla.
@@ -42,10 +47,12 @@ async function fetchPayroll(from, to) {
     byUser.get(key).push(record);
   }
 
+  // Her çalışan için saf JS salaryEngine.buildPayrollRow ile brüt/net bordro satırı üretilir.
   const rows = employees.map((emp) =>
     buildPayrollRow(emp, byUser.get(Number(emp.id)) ?? [], from, to),
   );
 
+  // Seçilen aralıkta çalışanlara ait hiç kayıt olup olmadığını anlamak için kayıt sayısı hesaplanır.
   const employeeIds = new Set(employees.map((e) => Number(e.id)));
   const recordCount = records.filter((r) => employeeIds.has(Number(r.userId))).length;
 
@@ -70,6 +77,7 @@ async function fetchPayroll(from, to) {
     { regular: 0, overtime: 0, night: 0, gross: 0, net: 0, absent: 0 },
   );
 
+  // Bordro tablosu, özet kartlar ve uyarı kutusu için hesaplanan tüm verileri döndürür.
   return {
     from,
     to,
@@ -81,19 +89,25 @@ async function fetchPayroll(from, to) {
   };
 }
 
+// Bordro raporu sayfası (/admin/payroll).
 export default function PayrollReport() {
+  // Hata ve tarih doğrulama uyarıları için merkezi uyarı context'i.
   const { showAlert } = useAlert();
 
+  // Tarih input'larının anlık değerleri (yalnızca form onaylanınca sorguya aktarılır).
   const [fromInput, setFromInput] = useState(firstDayOfMonth);
   const [toInput, setToInput] = useState(() => toDateStr());
+  // Aktif rapor sorgu aralığı; değiştiğinde useEffect yeni veriyi çeker.
   const [query, setQuery] = useState(() => ({
     from: firstDayOfMonth(),
     to: toDateStr(),
   }));
+  // Hesaplanmış bordro raporu, yüklenme durumu ve olası hata mesajı.
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // query değiştiğinde bordro verisini çeker; active bayrağı eski asenkron cevabın güncel state'i ezmesini önler.
   useEffect(() => {
     let active = true;
     fetchPayroll(query.from, query.to)
@@ -114,6 +128,7 @@ export default function PayrollReport() {
     };
   }, [query, showAlert]);
 
+  // Filtre formu gönderildiğinde tarihleri doğrular; geçerliyse yeni sorguyu tetikler.
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isValidDate(fromInput) || !isValidDate(toInput)) {
@@ -129,20 +144,25 @@ export default function PayrollReport() {
     setQuery({ from: fromInput, to: toInput });
   };
 
+  // Hata durumunda aynı aralıkla yeni nesne referansı oluşturarak useEffect'i yeniden çalıştırır.
   const handleRetry = () => {
     setLoading(true);
     setError(null);
     setQuery((q) => ({ ...q }));
   };
 
+  // Kartların alt metninde ve boş durum mesajında gösterilen dönem etiketi.
   const period = report ? `${report.from} – ${report.to}` : '';
 
+  // Bordro sayfasını (filtreler, durumlar, özet kartlar, açık kayıt uyarısı, CSV/Yazdır ve tablo) render eder.
   return (
     <section className="page">
+      {/* Sayfa başlığı */}
       <header className="payroll__header">
         <h1>Bordro Raporu</h1>
       </header>
 
+      {/* Tarih filtresi; print-hide sınıfı yazdırma çıktısında formu gizler. */}
       <form className="payroll__filters print-hide" onSubmit={handleSubmit}>
         <div className="form__field">
           <label htmlFor="payroll-from">Başlangıç</label>
@@ -169,6 +189,7 @@ export default function PayrollReport() {
         </button>
       </form>
 
+      {/* Yükleniyor, hata ve boş veri durumları */}
       {loading && <p className="muted">Yükleniyor…</p>}
 
       {!loading && error && (
@@ -188,6 +209,7 @@ export default function PayrollReport() {
         <p className="muted">Seçilen aralıkta ({period}) hiç devam kaydı yok.</p>
       )}
 
+      {/* Veri varsa özet kartlar, açık kayıt uyarısı, dışa aktarım butonları ve bordro tablosu gösterilir. */}
       {!loading && !error && report && report.employeeCount > 0 && report.recordCount > 0 && (
         <>
           <div className="payroll__stats">
@@ -208,6 +230,7 @@ export default function PayrollReport() {
             />
           </div>
 
+          {/* Kapanmamış (clockOut: null) kaydı olan çalışanlar varsa erişilebilir role="alert" uyarısı gösterilir. */}
           {report.openNames.length > 0 && (
             <div className="payroll__warning" role="alert">
               <p>
@@ -218,6 +241,7 @@ export default function PayrollReport() {
             </div>
           )}
 
+          {/* Türkçe Excel uyumlu CSV indirme ve tarayıcı yazdırma butonları (satırlar + Toplam satırı). */}
           <ExportButtons
             filename={`bordro_${report.from}_${report.to}.csv`}
             headers={[
@@ -251,6 +275,7 @@ export default function PayrollReport() {
             ]}
           />
 
+          {/* Çalışan bazında bordro satırları (tbody) ve genel toplam satırı (tfoot) */}
           <div className="payroll-table-wrap">
             <table className="payroll-table">
               <thead>

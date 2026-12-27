@@ -1,5 +1,6 @@
 // Sahip: Öğrenci 3
 // Devam raporu: tarih aralığına göre çalışan bazında devam/devamsızlık özeti; detayda kayıt düzenleme/silme (admin)
+// React hook'ları, kullanıcı/devam servisleri, uyarı context'i, sabitler, tarih/süre yardımcıları ve alt bileşenler.
 import { useEffect, useState } from 'react';
 import * as userService from '../../services/userService';
 import * as attendanceService from '../../services/attendanceService';
@@ -14,6 +15,7 @@ import AttendanceEditModal from '../../components/admin/AttendanceEditModal';
 import ExportButtons from '../../components/admin/ExportButtons';
 import './AttendanceReport.css';
 
+// Saat değerlerini 2 ondalıklı metne çevirir (geçersizse 0.00).
 const formatHours = (h) => (Number(h) || 0).toFixed(2);
 
 // Oranı tam sayı yüzdeye çevirir; null ise "-".
@@ -27,11 +29,13 @@ function firstDayOfMonth() {
 
 // Çalışanları ve seçilen aralıktaki devam kayıtlarını paralel çeker, devam satırlarını oluşturur.
 async function fetchAttendanceReport(from, to) {
+  // Kullanıcılar ve seçili aralıktaki tüm devam kayıtları paralel olarak çekilir.
   const [users, records] = await Promise.all([
     userService.getAll(),
     attendanceService.getAll({ from, to }),
   ]);
 
+  // Rapor yalnızca employee rolündeki çalışanları kapsar.
   const employees = users.filter((u) => u.role === ROLES.EMPLOYEE);
 
   // Devam kayıtlarını sayısal userId'ye göre grupla.
@@ -46,6 +50,7 @@ async function fetchAttendanceReport(from, to) {
   const todayStr = toDateStr();
   const expectedDays = getWorkingDays(from, to).filter((d) => d <= todayStr).length;
 
+  // Her çalışan için devamsız günler, gelinen gün, devam oranı, toplam saat ve detay kayıtları hesaplanır.
   const rows = employees.map((emp) => {
     const userRecords = byUser.get(Number(emp.id)) ?? [];
     const absentDays = getAbsentDays(userRecords, from, to);
@@ -62,6 +67,7 @@ async function fetchAttendanceReport(from, to) {
     };
   });
 
+  // Yalnızca çalışanlara ait kayıtlar ayıklanır (admin veya silinmiş kullanıcı kayıtları hariç tutulur).
   const employeeIds = new Set(employees.map((e) => Number(e.id)));
   const employeeRecords = records.filter((r) => employeeIds.has(Number(r.userId)));
 
@@ -80,8 +86,10 @@ async function fetchAttendanceReport(from, to) {
     }),
     { absent: 0, attended: 0, expected: 0, hours: 0 },
   );
+  // Genel ortalama devam oranı; beklenen gün 0 ise sıfıra bölünmeyi önlemek için null döner.
   const averageRate = totals.expected > 0 ? totals.attended / totals.expected : null;
 
+  // Özet kartlar, tablo, uyarı ve detay görünümü için rapor nesnesini döndürür.
   return {
     from,
     to,
@@ -95,15 +103,20 @@ async function fetchAttendanceReport(from, to) {
   };
 }
 
+// Devam ve devamsızlık raporu sayfası (/admin/attendance).
 export default function AttendanceReport() {
+  // Toast bildirimleri ve silme onay modalı için merkezi uyarı context'i.
   const { showAlert, confirm } = useAlert();
 
+  // Tarih input'larının anlık değerleri (form gönderilene kadar istek atılmaz).
   const [fromInput, setFromInput] = useState(firstDayOfMonth);
   const [toInput, setToInput] = useState(() => toDateStr());
+  // Onaylanmış sorgu tarih aralığı.
   const [query, setQuery] = useState(() => ({
     from: firstDayOfMonth(),
     to: toDateStr(),
   }));
+  // Hesaplanmış devam raporu, yüklenme ve hata durumları.
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -114,6 +127,7 @@ export default function AttendanceReport() {
   // Düzenlenen devam kaydı; null ise düzenleme modalı kapalı.
   const [editingRecord, setEditingRecord] = useState(null);
 
+  // query veya reloadKey değiştiğinde raporu çeker; active bayrağı eski cevabın güncel state'i ezmesini önler.
   useEffect(() => {
     let active = true;
     fetchAttendanceReport(query.from, query.to)
@@ -139,6 +153,7 @@ export default function AttendanceReport() {
     };
   }, [query, reloadKey, showAlert]);
 
+  // Filtre formu gönderildiğinde tarihleri doğrular; geçerliyse yeni aralık sorgusunu başlatır.
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!isValidDate(fromInput) || !isValidDate(toInput)) {
@@ -154,24 +169,28 @@ export default function AttendanceReport() {
     setQuery({ from: fromInput, to: toInput });
   };
 
+  // Hata sonrası aynı aralık için yeni referans üreterek useEffect'i yeniden tetikler.
   const handleRetry = () => {
     setLoading(true);
     setError(null);
     setQuery((q) => ({ ...q }));
   };
 
+  // Özet kartların dönem metni ve detay panelinde gösterilecek seçili çalışan satırı.
   const period = report ? `${report.from} – ${report.to}` : '';
   const selectedRow =
     report && selectedUserId
       ? (report.rows.find((r) => String(r.userId) === selectedUserId) ?? null)
       : null;
 
+  // AttendanceEditModal kaydı güncellediğinde modalı kapatır, reloadKey'i artırarak tüm raporu tazeler.
   const handleSaved = () => {
     setEditingRecord(null);
     setReloadKey((k) => k + 1);
     showAlert('Kayıt güncellendi', 'success');
   };
 
+  // Detay tablosundan bir devam kaydını onay modalı ile siler ve reloadKey ile raporu yeniden yükler.
   const handleDelete = async (record) => {
     const name = selectedRow?.name ?? 'Çalışan';
     const ok = await confirm({
@@ -191,12 +210,15 @@ export default function AttendanceReport() {
     }
   };
 
+  // Sayfa arayüzünü (filtreler, kartlar, uyarı, dışa aktarım, çalışan seçici, tablo, detay paneli ve düzenleme modalı) render eder.
   return (
     <section className="page">
+      {/* Sayfa başlığı */}
       <header className="attreport__header">
         <h1>Devam Raporu</h1>
       </header>
 
+      {/* Tarih aralığı filtresi; print-hide yazdırma çıktısında formu gizler. */}
       <form className="attreport__filters print-hide" onSubmit={handleSubmit}>
         <div className="form__field">
           <label htmlFor="attreport-from">Başlangıç</label>
@@ -223,6 +245,7 @@ export default function AttendanceReport() {
         </button>
       </form>
 
+      {/* Yükleniyor, hata ve boş veri durumları */}
       {loading && <p className="muted">Yükleniyor…</p>}
 
       {!loading && error && (
@@ -242,6 +265,7 @@ export default function AttendanceReport() {
         <p className="muted">Seçilen aralıkta ({period}) hiç devam kaydı yok.</p>
       )}
 
+      {/* Veri varsa özet kartlar, açık kayıt uyarısı, CSV/Yazdır, çalışan filtresi, özet tablo ve detay kartı gösterilir. */}
       {!loading && !error && report && report.employeeCount > 0 && report.recordCount > 0 && (
         <>
           <div className="attreport__stats">
@@ -267,6 +291,7 @@ export default function AttendanceReport() {
             />
           </div>
 
+          {/* Kapanmamış kaydı olan çalışanlar için role="alert" uyarı kutusu */}
           {report.openNames.length > 0 && (
             <div className="attreport__warning" role="alert">
               <p>
@@ -277,6 +302,7 @@ export default function AttendanceReport() {
             </div>
           )}
 
+          {/* Özet satırlarını ve Toplam satırını CSV indirir veya yazdırır. */}
           <ExportButtons
             filename={`devam_raporu_${report.from}_${report.to}.csv`}
             headers={['Ad Soyad', 'Gelinen gün', 'Devamsız gün', 'Devam oranı', 'Toplam saat']}
@@ -298,6 +324,7 @@ export default function AttendanceReport() {
             ]}
           />
 
+          {/* Detay panelini açmak için çalışan seçici dropdown (tablodaki Detay butonuyla aynı state'i paylaşır). */}
           <div className="form__field attreport__select print-hide">
             <label htmlFor="attreport-employee">Çalışan</label>
             <select
@@ -314,6 +341,7 @@ export default function AttendanceReport() {
             </select>
           </div>
 
+          {/* Çalışan bazında devam özeti tablosu (tbody) ve genel toplam satırı (tfoot) */}
           <div className="attreport-table-wrap">
             <table className="attreport-table">
               <thead>
@@ -328,6 +356,7 @@ export default function AttendanceReport() {
               </thead>
               <tbody>
                 {report.rows.map((row) => {
+                  // Seçili çalışanın satırı görsel olarak vurgulanır ve Detay butonu aria-pressed ile işaretlenir.
                   const isSelected = String(row.userId) === selectedUserId;
                   return (
                     <tr
@@ -366,6 +395,7 @@ export default function AttendanceReport() {
             </table>
           </div>
 
+          {/* Seçili çalışanın devamsız tarihleri ve Ö2'nin AttendanceTable bileşeni (readOnly={false} ile admin düzenleme/silme modu) */}
           {selectedRow && (
             <div className="card attreport__detail print-hide">
               <h2>
@@ -392,6 +422,7 @@ export default function AttendanceReport() {
         </>
       )}
 
+      {/* Düzenleme modalı; key={editingRecord.id} farklı kayıt seçildiğinde form state'ini sıfırdan kurar. */}
       {editingRecord && (
         <AttendanceEditModal
           key={editingRecord.id}

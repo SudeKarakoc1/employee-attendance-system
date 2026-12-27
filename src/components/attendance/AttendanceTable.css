@@ -14,12 +14,14 @@
   /*kutu köşelerini yumuşatır*/
   box-shadow: var(--shadow);
   /*kutu gölgesi önde görüntüsü*/
+  /* Tablonun dış kart kenarlarıyla arasındaki iç boşluk (üst-alt 8px, sağ-sol 20px). */
   padding: 8px 20px;
 }
 
 .attendance-table {
   /*Tablonun genel yapsı */
   width: 100%;
+  /* Dar ekranda sütunlar üst üste binmesin diye en az 720px genişlik korunur; taşarsa kapsayıcı yana kaydırır. */
   min-width: 720px;
   border-collapse: collapse;
   /*hücre kenarlıklarını birbirine yapıştırır*/
@@ -43,6 +45,7 @@
   color: var(--color-text-muted);
   font-weight: 500;
   /*Başlık yazılarını yarı-kalın*/
+  /* Sütun başlık satırını veri satırlarından ayıran ince alt çizgi. */
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
   /*tek satırda yan yana durmaya zorlar alta kaymaz*/
@@ -68,10 +71,13 @@
   /*Tüm durum etiketlerinin ortak iskeletidir
      Metin kadar yer kaplayan (inline-block)*/
   display: inline-block;
+  /* Etiketin içindeki yazı ile kenarları arasındaki boşluk (üst-alt 2px, sağ-sol 10px). */
   padding: 2px 10px;
+  /* 999px köşeleri tam yuvarlatarak kapsül (pill) etiket şekli verir. */
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
+  /* Satır yüksekliğini dengeler; metnin iki satıra kırılmasını önler. */
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -80,6 +86,7 @@
   /*Aktif / İçeride Durumu:
      Açık yeşil arka plan (#dcfce7) üzerine koyu yeşil yazı (#166534)
       — çalışan şu an mesaiye devam ediyor.*/
+  /* Not: Yeni temada sabit hex renk yerine index.css içindeki tema değişkenleri (--tag-positive-*) kullanılıyor. */
   background: var(--tag-positive-bg);
   color: var(--tag-positive-fg);
 }
@@ -88,6 +95,7 @@
   /*Fazla Mesai Durumu:
      Açık sarı/kehribar arka plan (#fef3c7) üzerine 
      koyu kahverengi/turuncu yazı (#92400e)*/
+  /* Not: Renkler artık index.css içindeki --tag-warning-* değişkenlerinden okunuyor. */
   background: var(--tag-warning-bg);
   color: var(--tag-warning-fg);
 }
@@ -96,6 +104,7 @@
   /*Gece Vardiyası Durumu:
      Açık mor/lavanta arka plan (#ede9fe) üzerine 
      koyu mor yazı (#5b21b6).*/
+  /* Not: Yeni sıcak temada gece etiketi --tag-neutral-* değişkenleriyle nötr tonda gösteriliyor. */
   background: var(--tag-neutral-bg);
   color: var(--tag-neutral-fg);
 }
@@ -105,6 +114,7 @@
     butonlarını tutan hücre içi kapsayıcıdır.*/
   display: flex;
   /* display: flex ile butonları yan yana dizer*/
+  /* Düzenle ve Sil butonlarını dikeyde aynı hizaya ortalar. */
   align-items: center;
   gap: 0.5rem;
   /*gap: 0.5rem ile aralarına 8px boşluk koyar*/
@@ -117,6 +127,7 @@
   padding: 2rem;
   text-align: center;
   color: var(--color-text-muted);
+  /* Boş liste mesajının okunaklı yazı boyutu. */
   font-size: 14px;
 }
 

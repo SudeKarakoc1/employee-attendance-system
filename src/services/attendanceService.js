@@ -3,46 +3,29 @@
 // attendance koleksiyonu CRUD işlemleri. docs/ARCHITECTURE.md §8.4
 // Sahip: Öğrenci 2 - karya-karya
 
-/* ============================================================================
-   1) BU DOSYA NEDEN GEREKLİ?
-      React bileşenlerinin içinde doğrudan `axios` veya `fetch` yazmak mimari olarak yasaktır.
-      Veritabanındaki (`data/db.json` -> `/attendance` tablosu) giriş-çıkış kayıtlarıyla ilgili
-      bütün Okuma, Ekleme, Güncelleme ve Silme (CRUD) işlemlerini tek merkezden bu dosya yapar.
-
-   2) İÇİNDE NE VAR? (TAM CRUD OPERASYONLARI - Rubrik Madde 5)
-      - READ   (GET)   : `getByUser`, `getAll`, `getOpenRecord`
-      - CREATE (POST)  : `clockIn` (yeni mesai girişi oluşturma)
-      - UPDATE (PATCH) : `clockOut` (çıkış saati yazma) ve `update` (yönetici düzenlemesi)
-      - DELETE (DELETE): `remove` (yönetici kayıt silmesi)
-
-   3) HANGİ PROBLEMİ ÇÖZÜYOR?
-      - Aynı çalışanın açık kaydı varken ikinci kez giriş yapmasını engelliyor (Veritabanı Bütünlüğü / DB Integrity).
-      - İki sekme açıkken kapanmış bir kayda tekrar çıkış basılıp mesai saatinin ezilmesini önlüyor.
-      - Tüm fonksiyonlar `export async function` ([NAMED EXPORT]) olarak dışarı açıldığı için hem
-        Çalışan sayfaları hem de Yönetici raporları ihtiyacı olan fonksiyonu `{ ... }` ile seçip kullanabiliyor.
-   ============================================================================ */
-
-// [NAMED IMPORT]: Saf JS dosyaları birbirini `.js` uzantısıyla import eder (Vite olmadan doğrudan Node ile de çalışabilsin diye)
+// [NAMED IMPORT]: Saf JS servis dosyaları Node ile doğrudan test edilebilsin diye `.js` uzantısıyla import eder.
 import { api } from './api.js'; //axios öğrenci1in hazırladığından çek
 import { toLocalIso, toDateStr } from '../utils/dateUtils.js';
 //tarihleri yerel iso formatına çevir gün saat
-
 /**
- * [NAMED EXPORT] + [CRUD -> READ (HTTP GET)]:
+ * [NAMED EXPORT] + [CRUD -> READ (HTTP GET - Kullanıcı Bazlı)]:
  * Belirli bir kullanıcının attendance kayıtlarını getirir. Tarihe göre yeniden eskiye sıralar.
  * @param {number} userId 
  * @param {{ from?: string, to?: string }} [filters] 
  * @returns {Promise<Array>}
  */
 export async function getByUser(userId, { from, to } = {}) {
+  // URL sorgu parametreleri: `userId` ile sadece bu çalışanın kayıtlarını filtreler, `_sort`/`_order` ile yeniden eskiye sıralar.
   const params = {
     userId,
     _sort: 'date',
     _order: 'desc',
   };
+  // İsteğe bağlı tarih aralığı: `date_gte` (>= başlangıç), `date_lte` (<= bitiş) json-server filtre operatörleridir.
   if (from) params.date_gte = from;
   if (to) params.date_lte = to;
 
+  // Axios yanıtından sadece kayıt dizisini (`data`) destructuring ile çıkarıp döndürür.
   const { data } = await api.get('/attendance', { params });
   return data;
 }
@@ -70,7 +53,6 @@ export async function getAll({ from, to } = {}) { // async function:
 } // await api.get(...): /attendance?_sort=date&_order=desc adresine
 // HTTP GET isteği atar ve sunucudan yanıt gelene kadar bekler (await).
 // Axios yanıt nesnesinin içinden sadece veriyi (data) ayıklar (Destructuring) ve dışarı döndürür.
-
 /**
  * [NAMED EXPORT] + [CRUD -> READ (HTTP GET - Açık Kayıt Sorgusu)]:
  * Kullanıcının henüz çıkış yapılmamış (clockOut: null) açık kaydını bulur.
@@ -78,31 +60,38 @@ export async function getAll({ from, to } = {}) { // async function:
  * @returns {Promise<object|null>} Açık kayıt nesnesi veya null
  *///çıkış yapılmamış kaydı bulma
 export async function getOpenRecord(userId) { //Çalışanın açık (çıkış yapılmamış) kaydını bulma
+  // `json-server@0.17.4` URL'de `?clockOut=null` filtresini güvenilir desteklemediği için önce kullanıcının kayıtları çekilir.
   const { data } = await api.get('/attendance', {
     params: { userId },
   });
   // json-server üzerinde güvenilir kontrol için JS tarafında açık kaydı buluyoruz
+  // `Array.find()`: koşulu sağlayan ilk kaydı döndürür; hiç açık kayıt yoksa `undefined` döner (alt satırda `null`'a çevrilir).
   const openRecord = data.find((record) => record.clockOut === null);
   return openRecord || null;
 }
 
 /**
- * [NAMED EXPORT] + [CRUD -> CREATE (HTTP POST - Yeni Kayıt Ekleme)]:
+ * [NAMED EXPORT] + [CRUD -> CREATE (HTTP POST - Yeni Kayıt)]:
  * Çalışan için yeni bir giriş kaydı (Clock In) açar.
- * Açık kayıt varken tekrar giriş yapılmasını engeller (DB Integrity / Veri Bütünlüğü).
+ * Açık kayıt varken tekrar giriş yapılmasını engeller.
  * @param {number} userId 
  * @returns {Promise<object>} Oluşturulan kayıt
  */
 export async function clockIn(userId) {
+  // Veritabanı bütünlüğü kuralı (ARCHITECTURE.md §4.3): Kullanıcı başına en fazla 1 açık kayıt olabilir.
   const openRecord = await getOpenRecord(userId);
   if (openRecord) {
+    // `throw new Error(...)`: Çağıran React bileşeni (ClockInOutCard) bu hatayı `catch` bloğunda yakalayıp toast ile gösterir.
     throw new Error('Zaten açık bir giriş kaydınız bulunmaktadır. Önce çıkış yapmalısınız.');
   }
 
   const now = new Date();//o naki sistem saatini alır,veri tabanına
   const newRecord = {//eklenecek yeni veriyi hazırlar
+    // `id` ve `userId` alanları projede sayı tipinde tutulur (`Number(...)`).
     userId: Number(userId),
+    // Giriş gününün yerel tarihi ("YYYY-MM-DD"); gece yarısı vardiyalarında da giriş günü esas alınır.
     date: toDateStr(now),
+    // Saat dilimi eki olmayan yerel ISO zaman damgası ("YYYY-MM-DDTHH:mm:ss").
     clockIn: toLocalIso(now),
     clockOut: null,//henüz çıkış yok yapılmamış
     note: '',
@@ -113,17 +102,16 @@ export async function clockIn(userId) {
   //isteği gönderdi veritabanına kayıt ekledi 
   //ve sunucunun (ID atayarak) döndürdüğü son halini geri verir.
 }
-
 /**
- * [NAMED EXPORT] + [CRUD -> UPDATE (HTTP PATCH - Kayıt Güncelleme / Kapatma)]:
+ * [NAMED EXPORT] + [CRUD -> UPDATE (HTTP PATCH - Kayıt Kapatma)]:
  * Açık olan kaydı çıkış saatiyle (Clock Out) kapatır.
  * @param {number} recordId 
  * @returns {Promise<object>} Güncellenen kayıt
  */
 export async function clockOut(recordId) {//mesaiden çıkış yapmak
-  // Çift sekme güvenlik kontrolü: Güncellemeden önce kaydın son halini sunucudan okur;
-  // başka bir sekmede zaten çıkış yapılmışsa (clockOut !== null) saati ezmemek için hata fırlatır.
+  // Çift sekme güvenlik kontrolü: Güncellemeden önce kaydın son halini sunucudan yeniden çeker.
   const { data: current } = await api.get(`/attendance/${recordId}`);
+  // Eğer başka bir sekmede zaten çıkış yapılmışsa kapanmış kaydın saatini ezmemek için işlemi durdurup hata fırlatır.
   if (current.clockOut !== null) {
     throw new Error('Bu kayıt zaten kapatılmış. Sayfayı yenileyin.');
   }

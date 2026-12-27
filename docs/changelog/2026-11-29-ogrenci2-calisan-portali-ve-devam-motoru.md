@@ -2,7 +2,6 @@
 
 - **Tarih:** 2026-11-29
 - **Yazan:** Öğrenci 2 (Karya)
-- **Agent:** Antigravity
 - **Dal (branch):** karya/clock-in-out
 - **Rubrik maddesi:** Madde 2, 5, 7
 

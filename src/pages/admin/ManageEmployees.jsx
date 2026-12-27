@@ -1,5 +1,6 @@
 // Sahip: Öğrenci 3
 // Çalışan yönetimi (listeleme, ekleme, düzenleme, silme)
+// React hook'ları, kullanıcı CRUD servisi, oturum/uyarı context'leri, sabitler, tarih yardımcısı ve çalışan form modalı.
 import { useCallback, useEffect, useState } from 'react';
 import * as userService from '../../services/userService';
 import { SEED_ADMIN_ID } from '../../services/userService';
@@ -10,26 +11,33 @@ import { toLocalIso } from '../../utils/dateUtils';
 import EmployeeFormModal from '../../components/admin/EmployeeFormModal';
 import './ManageEmployees.css';
 
+// Saatlik ücretleri Türkçe para birimi formatında (örn. ₺350,00) göstermek için biçimlendirici.
 const currencyFormatter = new Intl.NumberFormat('tr-TR', {
   style: 'currency',
   currency: CURRENCY,
 });
 
+// Veritabanındaki rol değerlerini arayüzde Türkçe etiketlere çevirir.
 const ROLE_LABELS = {
   [ROLES.ADMIN]: 'Yönetici',
   [ROLES.EMPLOYEE]: 'Çalışan',
 };
 
+// Çalışan yönetimi sayfası (/admin/employees): listeleme, ekleme, düzenleme ve onaylı cascade silme.
 export default function ManageEmployees() {
+  // Oturumdaki kullanıcı (kendi hesabını silmeyi engellemek için) ve merkezi toast/onay modalı fonksiyonları.
   const { user } = useAuth();
   const { showAlert, confirm } = useAlert();
 
+  // Kullanıcı listesi, yüklenme ve hata durumları.
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Ekle/düzenle modalının açık/kapalı durumu ve düzenlenen çalışan kaydı (yeni eklemede null).
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
+  // Kullanıcı listesini sunucudan yeniler; useCallback ile referansı kararlı tutulur (tekrar dene + CRUD sonrası).
   const loadEmployees = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -43,6 +51,7 @@ export default function ManageEmployees() {
     }
   }, []);
 
+  // Sayfa ilk açıldığında tüm kullanıcıları çeker; active bayrağı unmount sonrası state güncellemesini önler.
   useEffect(() => {
     let active = true;
     userService
@@ -61,25 +70,31 @@ export default function ManageEmployees() {
     };
   }, []);
 
+  // Korunan seed admin ve oturumdaki adminin kendi hesabı için güvenlik yardımcıları.
   const isSeedAdmin = (emp) => Number(emp.id) === SEED_ADMIN_ID;
   const isSelf = (emp) => Number(user?.id) === Number(emp.id);
 
+  // Yeni çalışan ekleme modalını boş form ile açar.
   const openCreate = () => {
     setEditing(null);
     setFormOpen(true);
   };
 
+  // Seçilen çalışanın bilgileriyle düzenleme modalını açar.
   const openEdit = (emp) => {
     setEditing(emp);
     setFormOpen(true);
   };
 
+  // Modalı kapatır ve düzenleme seçimini sıfırlar.
   const closeForm = () => {
     setFormOpen(false);
     setEditing(null);
   };
 
+  // EmployeeFormModal gönderildiğinde e-posta tekilliğini kontrol edip ekleme veya güncelleme isteği atar.
   const handleSubmit = async (payload) => {
+    // E-posta başka bir kullanıcıda kayıtlıysa err.field='email' ekleyerek modalın ilgili alan altına hata yazmasını sağlar.
     if (payload.email) {
       const existing = await userService.getByEmail(payload.email);
       if (existing && (!editing || Number(existing.id) !== Number(editing.id))) {
@@ -89,6 +104,7 @@ export default function ManageEmployees() {
       }
     }
 
+    // Düzenleme modunda seed admin kilidini doğrulayıp PATCH atar; yeni kayıtta daima employee rolü ve yerel ISO tarih ekler.
     if (editing) {
       if (isSeedAdmin(editing) && (payload.email !== undefined || payload.password !== undefined)) {
         const msg = 'Sistem yöneticisinin e-postası ve şifresi değiştirilemez';
@@ -106,10 +122,12 @@ export default function ManageEmployees() {
       showAlert('Çalışan eklendi', 'success');
     }
 
+    // Başarılı kayıt sonrası modal kapatılır ve tablo sunucudan yenilenir.
     closeForm();
     await loadEmployees();
   };
 
+  // Sil butonuna basıldığında seed admin ve kendi hesabı korumasını kontrol eder, onay modalı sonrası cascade silme yapar.
   const handleDelete = async (emp) => {
     if (isSeedAdmin(emp)) {
       showAlert('Sistem yöneticisi silinemez', 'warning');
@@ -121,6 +139,7 @@ export default function ManageEmployees() {
       return;
     }
 
+    // Geri alınamaz işlem için merkezi kırmızı tehlike onay penceresi açılır (window.confirm kullanılmaz).
     const ok = await confirm({
       title: 'Çalışanı sil',
       message: `${emp.name} ve tüm devam kayıtları silinecek. Bu işlem geri alınamaz. Devam edilsin mi?`,
@@ -131,6 +150,7 @@ export default function ManageEmployees() {
 
     if (!ok) return;
 
+    // userService.remove önce çalışanın tüm devam kayıtlarını, ardından kullanıcıyı siler (cascade delete).
     try {
       await userService.remove(emp.id);
       showAlert('Çalışan silindi', 'success');
@@ -140,8 +160,10 @@ export default function ManageEmployees() {
     }
   };
 
+  // Sayfa başlığı, durum mesajları, kullanıcı tablosu ve çalışan ekle/düzenle modalını render eder.
   return (
     <section className="page">
+      {/* Başlık ve yeni çalışan ekleme butonu */}
       <header className="manage-employees__header">
         <h1>Çalışan Yönetimi</h1>
         <button type="button" className="btn" onClick={openCreate}>
@@ -149,6 +171,7 @@ export default function ManageEmployees() {
         </button>
       </header>
 
+      {/* Yükleniyor, hata (tekrar dene) ve boş liste durumları */}
       {loading && <p className="muted">Yükleniyor…</p>}
 
       {!loading && error && (
@@ -164,6 +187,7 @@ export default function ManageEmployees() {
         <p className="muted">Henüz kayıtlı çalışan yok.</p>
       )}
 
+      {/* Kullanıcılar tablosu */}
       {!loading && !error && employees.length > 0 && (
         <div className="employees-table-wrap">
           <table className="employees-table">
@@ -179,6 +203,7 @@ export default function ManageEmployees() {
             </thead>
             <tbody>
               {employees.map((emp) => {
+                // Seed admin ve oturumdaki kullanıcının kendi satırı silmeye karşı kilitli işaretlenir.
                 const locked = isSeedAdmin(emp) || isSelf(emp);
                 const lockReason = isSeedAdmin(emp)
                   ? 'Sistem yöneticisi silinemez'
@@ -192,6 +217,7 @@ export default function ManageEmployees() {
                     <td>{emp.position || '—'}</td>
                     <td>{currencyFormatter.format(Number(emp.hourlyRate) || 0)}</td>
                     <td>
+                      {/* Düzenle/Sil butonları; kilitli satırlarda aria-disabled, tooltip ve Korumalı rozeti gösterilir. */}
                       <div className="employees-table__actions">
                         <button
                           type="button"
@@ -220,6 +246,7 @@ export default function ManageEmployees() {
         </div>
       )}
 
+      {/* key={editing ? editing.id : 'new'} modal her açılışta sıfırdan mount edilerek form state'ini temizler. */}
       {formOpen && (
         <EmployeeFormModal
           key={editing ? editing.id : 'new'}

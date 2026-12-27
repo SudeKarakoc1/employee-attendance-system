@@ -1,191 +1,211 @@
 /* Çalışan portalı sayfaları stilleri (EmployeeDashboard, MyRecords) */
 
-.emp-page__header {
-  margin-bottom: 24px;
-}
+/*
+  1) BU DOSYA NEDEN GEREKLİ?
+     Çalışanın iki sayfası olan "Panel" (EmployeeDashboard.jsx) ve "Kayıtlarım" (MyRecords.jsx)
+     ekranlarındaki kartların, uyarı kutularının ve tarih filtrelerinin düzenli, ferah ve telefon
+     ekranına da uyumlu görünmesi için bu tasarım dosyası var.
 
-.emp-page__header p {
-  margin: 0;
-  font-size: 14px;
-}
+  2) İÇİNDE NE VAR?
+     - Sayfa başlığı boşlukları (.emp-page__header),
+     - Sarı ve kırmızı uyarı şeritlerinin renkleri (.emp-alert--warning, .emp-alert--danger),
+     - Paneldeki iki kartı yan yana dizen ızgara (.emp-dash__grid) ve Bugünkü Özet satırları (.emp-summary__*),
+     - Kayıtlarım sayfasındaki tarih filtre formu (.emp-filter__*) ve 5'li büyük rakamlı özet kutuları (.emp-stats),
+     - Ve en altta dar ekran/telefon uyumu (@media max-width: 720px) kuralları var.
 
-.emp-dash__stack {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
+  3) HANGİ PROBLEMİ ÇÖZÜYOR?
+     - Eskiden JSX kodlarının içinde dağınık halde duran `style={{...}}` yazılarını tek bir temiz
+       dosyada toplayarak kod karmaşasını bitiriyor.
+     - Ayrıca ekran küçüldüğünde (telefondan girildiğinde) yan yana sığmayan kartları otomatik
+       alt alta indirip sayfanın bozulmasını engelliyor.
+*/
 
-.emp-alert {
-  padding: 14px 16px;
-  border-radius: var(--radius-card);
-  border: 1px solid transparent;
-  font-size: 14px;
-}
+.emp-page__header { /* Sayfanın en üstündeki başlık ve açıklama bloğu */
+  margin-bottom: 24px; /* Başlık ile altındaki kartlar arasına 24 piksel mesafe koyar */
+} /* .emp-page__header sonu */
 
-.emp-alert--warning {
-  background: var(--tag-warning-bg);
-  color: var(--tag-warning-fg);
-  border-color: #F5C9A8;
-}
+.emp-page__header p { /* Başlığın hemen altındaki küçük açıklama satırı */
+  margin: 0; /* Gereksiz dış boşlukları sıfırlar */
+  font-size: 14px; /* Yazı boyutunu 14 piksel yapar */
+} /* .emp-page__header p sonu */
 
-.emp-alert--danger {
-  background: #FDECEA;
-  color: var(--color-danger);
-  border-color: #F5C2BC;
-  margin-bottom: 24px;
-}
+.emp-dash__stack { /* Çalışan ana panelindeki tüm bölümleri tutan ana kapsayıcı */
+  display: flex; /* Esnek kutu düzenini açar */
+  flex-direction: column; /* Uyarı kutusunu, üst kartları ve alt tabloyu sırayla alt alta dizer */
+  gap: 24px; /* Her bölümün arasına 24 piksel boşluk bırakır */
+} /* .emp-dash__stack sonu */
 
-.emp-dash__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
+.emp-alert { /* Sarı ve kırmızı uyarı kutularının ortak kalıbı */
+  padding: 14px 16px; /* Yazılar kenara yapışmasın diye üst-alt 14px, sağ-sol 16px iç boşluk verir */
+  border-radius: var(--radius-card); /* Kartlarla uyumlu yumuşak köşe yuvarlatması verir */
+  border: 1px solid transparent; /* 1 piksellik çerçeve yeri ayırır (rengini alttaki sınıflar verir) */
+  font-size: 14px; /* Uyarı yazı boyutu 14 piksel */
+} /* .emp-alert sonu */
 
-.emp-summary__title {
-  margin-bottom: 1rem;
-  font-size: 18px;
-  font-weight: 600;
-}
+.emp-alert--warning { /* 16 saatten uzun açık kalan kayıtlar için çıkan sarı/turuncu uyarı kutusu */
+  background: var(--tag-warning-bg); /* Açık sıcak sarı/turuncu arka plan rengi */
+  color: var(--tag-warning-fg); /* Okunaklı koyu turuncu/kahve yazı rengi */
+  border-color: #F5C9A8; /* Kutunun etrafına yumuşak turuncu çerçeve çizer */
+} /* .emp-alert--warning sonu */
 
-.emp-summary__list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
+.emp-alert--danger { /* Kayıtlarım sayfasında devamsız gün olduğunda çıkan kırmızı uyarı kutusu */
+  background: #FDECEA; /* Açık pembe/kırmızı arka plan rengi */
+  color: var(--color-danger); /* Koyu kırmızı dikkat çekici yazı rengi */
+  border-color: #F5C2BC; /* Açık kırmızı çerçeve rengi */
+  margin-bottom: 24px; /* Altındaki tabloyla arasına 24 piksel boşluk koyar */
+} /* .emp-alert--danger sonu */
 
-.emp-summary__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  border-bottom: 1px solid var(--color-row-line);
-  padding-bottom: 0.625rem;
-  font-size: 14px;
-}
+.emp-dash__grid { /* Panelde Giriş/Çıkış kartı ile Bugünkü Özet kartını yan yana koyan ızgara */
+  display: grid; /* Izgara (grid) yerleşimini açar */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Yer varsa en az 300px genişlikte yan yana dizer, sığmazsa otomatik alt satıra indirir */
+  gap: 20px; /* İki kartın arasına 20 piksel boşluk koyar */
+  align-items: start; /* Kısa olan kartı uzun olana yetişsin diye zorla sündürmez, kendi boyunda bırakır */
+} /* .emp-dash__grid sonu */
 
-.emp-summary__row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
+.emp-summary__title { /* "Bugünkü Özet" kartının başlığı */
+  margin-bottom: 1rem; /* Altındaki satır listesiyle arasına 16px boşluk koyar */
+  font-size: 18px; /* Başlık boyutu 18 piksel */
+  font-weight: 600; /* Yarı-kalın yazı */
+} /* .emp-summary__title sonu */
 
-.emp-overtime--active {
-  color: var(--color-warning);
-  font-weight: 600;
-}
+.emp-summary__list { /* Bugünkü Özet içindeki 4 satırı tutan liste */
+  display: flex; /* Esnek kutu düzenini açar */
+  flex-direction: column; /* Satırları alt alta dizer */
+  gap: 0.75rem; /* Satırların arasına 12px boşluk verir */
+} /* .emp-summary__list sonu */
 
-.emp-section__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
+.emp-summary__row { /* Özet kartındaki her bir satır (örneğin "Toplam Çalışma: 8 saat") */
+  display: flex; /* Başlık ve saati aynı satıra koyar */
+  justify-content: space-between; /* Başlığı en sola, saat bilgisini en sağa yaslar */
+  align-items: center; /* İkisini dikeyde ortalar */
+  gap: 1rem; /* Aralarında en az 16px mesafe tutar */
+  border-bottom: 1px solid var(--color-row-line); /* Satırın altına ince ayırıcı çizgi çeker */
+  padding-bottom: 0.625rem; /* Yazı ile alt çizgi arasına 10px boşluk bırakır */
+  font-size: 14px; /* Yazı boyutu 14 piksel */
+} /* .emp-summary__row sonu */
 
-.emp-section__header h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-}
+.emp-summary__row:last-child { /* Özet kartının en son satırı ("Gece Vardiyası") */
+  border-bottom: none; /* En altta kartın kendi çerçevesi olduğu için çift çizgi olmasın diye alt çizgiyi kaldırır */
+  padding-bottom: 0; /* Son satırın alt iç boşluğunu sıfırlar */
+} /* .emp-summary__row:last-child sonu */
 
-.emp-section__hint {
-  font-size: 14px;
-}
+.emp-overtime--active { /* Bugün fazla mesai yapıldıysa (> 0) saat yazısına verilen vurgu */
+  color: var(--color-warning); /* Dikkat çekici turuncu/kehribar rengi */
+  font-weight: 600; /* Yarı-kalın yazı */
+} /* .emp-overtime--active sonu */
 
-.emp-filter {
-  margin-bottom: 24px;
-}
+.emp-section__header { /* "Son Hareketler" başlığı ile "Son 5 gün listeleniyor" yazısını tutan üst satır */
+  display: flex; /* İkisini yan yana getirir */
+  justify-content: space-between; /* Başlığı sola, bilgi yazısını sağa yaslar */
+  align-items: center; /* Dikeyde aynı hizaya ortalar */
+  gap: 1rem; /* Aralarında boşluk bırakır */
+  flex-wrap: wrap; /* Çok dar ekranda üst üste binmek yerine alt satıra geçmesine izin verir */
+  margin-bottom: 1rem; /* Altındaki tabloyla arasına 16px boşluk koyar */
+} /* .emp-section__header sonu */
 
-.emp-filter__form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-end;
-}
+.emp-section__header h2 { /* "Son Hareketler" alt başlığı */
+  margin: 0; /* Varsayılan dış boşluğu sıfırlar */
+  font-size: 18px; /* 18 piksel yazı boyutu */
+  font-weight: 600; /* Yarı-kalın yazı */
+} /* .emp-section__header h2 sonu */
 
-.emp-filter__label {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 0.375rem;
-}
+.emp-section__hint { /* Sağdaki "Son 5 gün listeleniyor" küçük bilgi yazısı */
+  font-size: 14px; /* 14 piksel yazı boyutu */
+} /* .emp-section__hint sonu */
 
-.emp-filter input {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-input-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
+.emp-filter { /* Kayıtlarım sayfasındaki tarih filtreleme kartı */
+  margin-bottom: 24px; /* Altındaki özet kutularıyla arasına 24 piksel boşluk koyar */
+} /* .emp-filter sonu */
 
-.emp-filter input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15);
-}
+.emp-filter__form { /* Tarih kutularını ve butonları yan yana tutan filtre formu */
+  display: flex; /* Elemanları yan yana dizer */
+  flex-wrap: wrap; /* Ekran daralırsa sığmayan butonları düzgünce alt satıra indirir */
+  gap: 16px; /* Kutular ve butonlar arasına 16 piksel boşluk koyar */
+  align-items: flex-end; /* Kutuların üstünde başlık yazısı olduğu için butonları kutuların alt çizgisine hizalar */
+} /* .emp-filter__form sonu */
 
-.emp-filter__actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
+.emp-filter__label { /* "Başlangıç Tarihi" ve "Bitiş Tarihi" üst etiket yazıları */
+  display: block; /* Kendi satırını kaplayıp tarih kutusunun tam üstünde durmasını sağlar */
+  font-size: 14px; /* 14 piksel yazı boyutu */
+  font-weight: 500; /* Hafif dolgun yazı */
+  margin-bottom: 0.375rem; /* Altındaki tarih seçme kutusuyla arasına 6px boşluk bırakır */
+} /* .emp-filter__label sonu */
 
-.emp-filter__quick {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
+.emp-filter input { /* Takvim açılan tarih seçme kutuları */
+  min-height: 44px; /* Fareyle ve dokunmatik ekranda rahat tıklansın diye en az 44 piksel yükseklik verir */
+  padding: 0 12px; /* Sağdan ve soldan 12 piksel iç boşluk bırakır */
+  border: 1px solid var(--color-input-border); /* Kutunun etrafına temaya uygun ince çerçeve çizer */
+  border-radius: var(--radius); /* Köşeleri 8 piksel yuvarlatır */
+  background: var(--color-surface); /* Kutu içini beyaz yapar */
+  color: var(--color-text); /* Tarih yazısını koyu okunaklı renkte gösterir */
+} /* .emp-filter input sonu */
 
-.emp-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
+.emp-filter input:focus { /* Kullanıcı tarih kutusunun içine tıkladığında (seçili olduğunda) */
+  outline: none; /* Tarayıcının varsayılan sert siyah/mavi çizgisini kaldırır */
+  border-color: var(--color-primary); /* Çerçeveyi ana turuncu tema rengine çevirir */
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15); /* Etrafına yumuşak şeffaf turuncu bir parlama halkası ekler */
+} /* .emp-filter input:focus sonu */
 
-.emp-stat {
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
+.emp-filter__actions { /* "Filtrele" ve "Temizle" butonlarını bir arada tutan grup */
+  display: flex; /* İki butonu yan yana koyar */
+  gap: 0.5rem; /* Aralarına 8 piksel boşluk bırakır */
+  flex-wrap: wrap; /* Çok dar ekranda sıkışırlarsa alt alta geçebilmelerini sağlar */
+} /* .emp-filter__actions sonu */
 
-.emp-stat__label {
-  font-size: 14px;
-}
+.emp-filter__quick { /* "Bu Hafta" ve "Bu Ay" hızlı filtre butonlarını tutan grup */
+  display: flex; /* İki butonu yan yana koyar */
+  gap: 0.5rem; /* Aralarına 8 piksel boşluk bırakır */
+  flex-wrap: wrap; /* Sığmazsa alt satıra kırılmasına izin verir */
+  margin-left: auto; /* Sol boşluğu otomatik doldurarak bu iki butonu kartın en sağ ucuna iter */
+} /* .emp-filter__quick sonu */
 
-.emp-stat__value {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--color-text);
-}
+.emp-stats { /* Kayıtlarım sayfasındaki 5 adet özet kutusunu yan yana dizen ızgara */
+  display: grid; /* Izgara yerleşimini açar */
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Her kutu en az 180px olacak şekilde sığdığı kadar yan yana eşit böler */
+  gap: 16px; /* Kutular arasına 16 piksel boşluk koyar */
+  margin-bottom: 24px; /* Altındaki uyarı veya tabloyla arasına 24 piksel boşluk bırakır */
+} /* .emp-stats sonu */
 
-.emp-stat__value--warning {
-  color: var(--color-warning);
-}
+.emp-stat { /* Tek bir özet istatistik kutusunun iç düzeni */
+  text-align: left; /* Yazıları sola hizalar */
+  display: flex; /* Esnek kutu düzenini açar */
+  flex-direction: column; /* Üstte küçük başlık, altta büyük rakam olacak şekilde alt alta dizer */
+  gap: 0.375rem; /* Başlık ile büyük rakam arasına 6px boşluk koyar */
+} /* .emp-stat sonu */
 
-.emp-stat__value--night {
-  color: var(--tag-neutral-fg);
-}
+.emp-stat__label { /* Kutunun üstündeki küçük başlık ("Toplam Çalışma", "Fazla Mesai" vb.) */
+  font-size: 14px; /* 14 piksel küçük başlık boyutu */
+} /* .emp-stat__label sonu */
 
-.emp-stat__value--danger {
-  color: var(--color-danger);
-}
+.emp-stat__value { /* Kutunun içindeki büyük saat/gün sayısı ("10 saat", "0 gün" vb.) */
+  font-size: 30px; /* Uzaktan bile rahat okunsun diye 30 piksel büyük punto */
+  font-weight: 700; /* Kalın (bold) yazı */
+  line-height: 1.2; /* Satır yüksekliğini sıkı ve dengeli tutar */
+  color: var(--color-text); /* Varsayılan koyu metin rengi */
+} /* .emp-stat__value sonu */
 
-.emp-stat__value--ok {
-  color: var(--color-success);
-}
+.emp-stat__value--warning { /* Fazla mesai 0'dan büyük olduğunda büyük rakama verilen turuncu vurgu */
+  color: var(--color-warning); /* Uyarı turuncusu */
+} /* .emp-stat__value--warning sonu */
 
-@media (max-width: 720px) {
-  .emp-dash__grid {
-    grid-template-columns: 1fr;
-  }
+.emp-stat__value--night { /* Gece vardiyası 0'dan büyük olduğunda büyük rakama verilen nötr koyu ton */
+  color: var(--tag-neutral-fg); /* Gece etiketiyle uyumlu yazı rengi */
+} /* .emp-stat__value--night sonu */
 
-  .emp-filter__quick {
-    margin-left: 0;
-  }
-}
+.emp-stat__value--danger { /* Devamsızlık 1 gün veya daha fazlaysa büyük rakamı kırmızı yapar */
+  color: var(--color-danger); /* Tehlike/uyarı kırmızısı */
+} /* .emp-stat__value--danger sonu */
+
+.emp-stat__value--ok { /* Devamsızlık 0 gün çıktığında büyük rakamı yeşil yapar */
+  color: var(--color-success); /* Başarı/tam devam yeşili */
+} /* .emp-stat__value--ok sonu */
+
+@media (max-width: 720px) { /* Ekran genişliği 720 pikselin altına düştüğünde (telefon ve dar pencerelerde) çalışır */
+  .emp-dash__grid { /* Paneldeki yan yana iki kartı */
+    grid-template-columns: 1fr; /* Tek sütuna düşürür, böylece kartlar sıkışmadan alt alta dizilir */
+  } /* mobil grid sonu */
+
+  .emp-filter__quick { /* En sağa itilen "Bu Hafta / Bu Ay" butonlarını */
+    margin-left: 0; /* Alt satıra indiklerinde sağda havada kalmasınlar diye tekrar sola yaslar */
+  } /* mobil hızlı filtre sonu */
+} /* @media mobil uyum sonu */

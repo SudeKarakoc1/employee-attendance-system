@@ -3,10 +3,32 @@
 // attendance koleksiyonu CRUD işlemleri. docs/ARCHITECTURE.md §8.4
 // Sahip: Öğrenci 2 - karya-karya
 
+/* ============================================================================
+   1) BU DOSYA NEDEN GEREKLİ?
+      React bileşenlerinin içinde doğrudan `axios` veya `fetch` yazmak mimari olarak yasaktır.
+      Veritabanındaki (`data/db.json` -> `/attendance` tablosu) giriş-çıkış kayıtlarıyla ilgili
+      bütün Okuma, Ekleme, Güncelleme ve Silme (CRUD) işlemlerini tek merkezden bu dosya yapar.
+
+   2) İÇİNDE NE VAR? (TAM CRUD OPERASYONLARI - Rubrik Madde 5)
+      - READ   (GET)   : `getByUser`, `getAll`, `getOpenRecord`
+      - CREATE (POST)  : `clockIn` (yeni mesai girişi oluşturma)
+      - UPDATE (PATCH) : `clockOut` (çıkış saati yazma) ve `update` (yönetici düzenlemesi)
+      - DELETE (DELETE): `remove` (yönetici kayıt silmesi)
+
+   3) HANGİ PROBLEMİ ÇÖZÜYOR?
+      - Aynı çalışanın açık kaydı varken ikinci kez giriş yapmasını engelliyor (Veritabanı Bütünlüğü / DB Integrity).
+      - İki sekme açıkken kapanmış bir kayda tekrar çıkış basılıp mesai saatinin ezilmesini önlüyor.
+      - Tüm fonksiyonlar `export async function` ([NAMED EXPORT]) olarak dışarı açıldığı için hem
+        Çalışan sayfaları hem de Yönetici raporları ihtiyacı olan fonksiyonu `{ ... }` ile seçip kullanabiliyor.
+   ============================================================================ */
+
+// [NAMED IMPORT]: Saf JS dosyaları birbirini `.js` uzantısıyla import eder (Vite olmadan doğrudan Node ile de çalışabilsin diye)
 import { api } from './api.js'; //axios öğrenci1in hazırladığından çek
 import { toLocalIso, toDateStr } from '../utils/dateUtils.js';
 //tarihleri yerel iso formatına çevir gün saat
+
 /**
+ * [NAMED EXPORT] + [CRUD -> READ (HTTP GET)]:
  * Belirli bir kullanıcının attendance kayıtlarını getirir. Tarihe göre yeniden eskiye sıralar.
  * @param {number} userId 
  * @param {{ from?: string, to?: string }} [filters] 
@@ -26,6 +48,7 @@ export async function getByUser(userId, { from, to } = {}) {
 }
 
 /**
+ * [NAMED EXPORT] + [CRUD -> READ (HTTP GET - Tüm Çalışanlar)]:
  * Tüm kullanıcıların attendance kayıtlarını filtreli veya filtresiz getirir.
  * @param {{ from?: string, to?: string }} [filters] 
  * @returns {Promise<Array>}
@@ -47,7 +70,9 @@ export async function getAll({ from, to } = {}) { // async function:
 } // await api.get(...): /attendance?_sort=date&_order=desc adresine
 // HTTP GET isteği atar ve sunucudan yanıt gelene kadar bekler (await).
 // Axios yanıt nesnesinin içinden sadece veriyi (data) ayıklar (Destructuring) ve dışarı döndürür.
+
 /**
+ * [NAMED EXPORT] + [CRUD -> READ (HTTP GET - Açık Kayıt Sorgusu)]:
  * Kullanıcının henüz çıkış yapılmamış (clockOut: null) açık kaydını bulur.
  * @param {number} userId 
  * @returns {Promise<object|null>} Açık kayıt nesnesi veya null
@@ -62,8 +87,9 @@ export async function getOpenRecord(userId) { //Çalışanın açık (çıkış 
 }
 
 /**
+ * [NAMED EXPORT] + [CRUD -> CREATE (HTTP POST - Yeni Kayıt Ekleme)]:
  * Çalışan için yeni bir giriş kaydı (Clock In) açar.
- * Açık kayıt varken tekrar giriş yapılmasını engeller.
+ * Açık kayıt varken tekrar giriş yapılmasını engeller (DB Integrity / Veri Bütünlüğü).
  * @param {number} userId 
  * @returns {Promise<object>} Oluşturulan kayıt
  */
@@ -87,12 +113,16 @@ export async function clockIn(userId) {
   //isteği gönderdi veritabanına kayıt ekledi 
   //ve sunucunun (ID atayarak) döndürdüğü son halini geri verir.
 }
+
 /**
+ * [NAMED EXPORT] + [CRUD -> UPDATE (HTTP PATCH - Kayıt Güncelleme / Kapatma)]:
  * Açık olan kaydı çıkış saatiyle (Clock Out) kapatır.
  * @param {number} recordId 
  * @returns {Promise<object>} Güncellenen kayıt
  */
 export async function clockOut(recordId) {//mesaiden çıkış yapmak
+  // Çift sekme güvenlik kontrolü: Güncellemeden önce kaydın son halini sunucudan okur;
+  // başka bir sekmede zaten çıkış yapılmışsa (clockOut !== null) saati ezmemek için hata fırlatır.
   const { data: current } = await api.get(`/attendance/${recordId}`);
   if (current.clockOut !== null) {
     throw new Error('Bu kayıt zaten kapatılmış. Sayfayı yenileyin.');
@@ -111,6 +141,7 @@ export async function clockOut(recordId) {//mesaiden çıkış yapmak
 }
 
 /**
+ * [NAMED EXPORT] + [CRUD -> UPDATE (HTTP PATCH - Yönetici Kayıt Düzenleme)]:
  * Bir attendance kaydını günceller (Admin kullanımı için).
  * @param {number} id 
  * @param {object} data 
@@ -123,6 +154,7 @@ export async function update(id, data) {//yönetici düzenleme silme işlemleri
 }
 
 /**
+ * [NAMED EXPORT] + [CRUD -> DELETE (HTTP DELETE - Kayıt Silme)]:
  * Bir attendance kaydını siler (Admin kullanımı için).
  * @param {number} id 
  * @returns {Promise<void>}

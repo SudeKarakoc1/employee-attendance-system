@@ -18,7 +18,7 @@
         ile yakalayıp hatalı API isteği atılmasını önlüyor.
       - Hafta sonlarını ve gelecekteki günleri otomatik eleyerek gerçek devamsız iş günlerini buluyor.
 
-   📚 BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
+    BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
       - Controlled Components (Kontrollü Form Inputları): `<input value={from} onChange={...} />` ile form verisini React state'inde tutma.
       - Form Event Handling (`onSubmit` & `e.preventDefault()`): Sayfa yenilenmeden SPA mantığıyla filtreleme.
       - State (`useState`)          : `loading`, `records`, `from`, `to` olmak üzere 4 adet state.

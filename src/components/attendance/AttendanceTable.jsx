@@ -19,7 +19,7 @@
       - Parçalı vardiyalarda tablo satırları ile üstteki Özet Kartlarının birbirini tutmama
         problemini günlük kota hesabı ile tamamen çözüyor.
 
-   📚 BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
+    BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
       - Named Import (`import { ... }`)     : Bir dosyadan birden çok fonksiyonu isimle seçip alma.
       - Default Export (`export default`)   : Bu dosyanın ana React bileşenini dışarı aktarma.
       - Props & Destructuring & Default Prop: Üst bileşenden veri alma (`{ records = [], readOnly = true }`).

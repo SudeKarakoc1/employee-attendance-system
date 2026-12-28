@@ -19,7 +19,7 @@
       - Yanlışlıkla çıkışa basılmasını `confirm()` onay penceresiyle önlüyor.
       - 16 saatten uzun açık kalan unutulmuş kayıtlarda butonu kilitleyerek sahte mesaiyi önlüyor.
 
-   📚 BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
+    BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
       - Named Import (`import { useState, useEffect }`) ve Default Export (`export default`).
       - Props & Default Prop (`{ openRecord, onSuccess, clockOutDisabled = false }`).
       - State (`useState`)           : `loading` ve `elapsedSeconds` değiştikçe ekran otomatik yeniden çizilir (re-render).

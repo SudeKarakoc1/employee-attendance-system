@@ -19,7 +19,7 @@
       - Gece vardiyasını (22:00-06:00) yanlışlıkla "unutulmuş kayıt" sanmamak için gün değişimine değil,
         tam 16 saatlik süre farkına bakarak güvenli kilit uyguluyor.
 
-   📚 BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
+    BU DOSYADA KULLANDIĞIMIZ REACT & JS DERSİ KAVRAMLARI (Hoca Sorarsa):
       - Named Import (`{ useState, useEffect, useCallback }`) FARKI Default Import (`ClockInOutCard`).
       - Parent -> Child Props Aktarımı : Alt bileşenlere veri ve fonksiyon (`openRecord`, `onSuccess`, `readOnly`) yollama.
       - State (`useState`)             : `loading`, `openRecord`, `records`, `now` olmak üzere 4 farklı state.
@@ -128,7 +128,7 @@ export default function EmployeeDashboard() {
   // Milisaniye farkını 3.600.000'e (1 saat = 3.600.000 ms) bölüp 16 saati (`STALE_OPEN_RECORD_HOURS`) aşıp aşmadığına bakar
   const hasStaleOpenRecord = Boolean(
     openRecord &&
-      (now.getTime() - new Date(openRecord.clockIn).getTime()) / 3600000 > STALE_OPEN_RECORD_HOURS,
+    (now.getTime() - new Date(openRecord.clockIn).getTime()) / 3600000 > STALE_OPEN_RECORD_HOURS,
   );
 
   // [ES6 SET & SPREAD (`...`) İLE SON 5 GÜNÜ FİLTRELEME]:

@@ -7,11 +7,11 @@
   --color-border: #F0DDD0;
   --color-text: #2D1B12;
   --color-text-muted: #7A5C4A;
-  --color-primary: #C2410C;
+  --color-primary: #4e2413;
   --color-primary-hover: #9A3412;
   --color-success: #1E6B3A;
   --color-warning: #9A3412;
-  --color-danger: #B42318;
+  --color-danger: #301412;
   --color-info: #7A5C4A;
 
   --color-input-border: #E0C8B8;
@@ -23,17 +23,17 @@
   --tag-positive-bg: #E3F4E8;
   --tag-positive-fg: #1E6B3A;
   --tag-warning-bg: #FFE9D6;
-  --tag-warning-fg: #9A3412;
+  --tag-warning-fg: #432116;
   --tag-neutral-bg: #EEE6E0;
   --tag-neutral-fg: #5C4638;
 
-  --radius: 8px;
-  --radius-card: 12px;
+  --radius: 3px;
+  --radius-card: 3px;
   --shadow: none;
   --sidebar-width: 220px;
   --navbar-height: 56px;
 
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: 'Times New Roman', system-ui, 'Times New Roman', Times, serif;
   font-size: 16px;
   line-height: 1.5;
   color: var(--color-text);
